@@ -496,7 +496,9 @@ dialog.cx::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px);
 .cxline .seg { margin-top: 0; }
 .cxline a { font-size: 12.5px; color: #bfe3f5; }
 .cxpriv p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
-.cxf footer { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--line); }
+.cxf footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cxsalvo { font-size: 12px; color: var(--muted); transition: color .3s; } .cxsalvo.on, .sf small.on { color: var(--ok); }
+.cxf input.sec { -webkit-text-security: disc; }
 .cxf footer .btn { border-radius: 99px; padding: 11px 20px; }
 .me.cxbtn { border-color: rgba(255, 122, 26, .5); }
 @media (max-width: 560px) { .cxprov { grid-template-columns: 1fr; } .cxf { padding: 18px 16px; } .cxf .seg { display: flex; width: 100%; } .cxf .seg button { flex: 1; padding: 10px 6px; } .cxline .seg { flex-basis: 100%; } }
@@ -896,7 +898,7 @@ dialog[open] { display: grid; grid-template-rows: auto auto 1fr; }
       <label class="w">O que a equipe nunca deve fazer <span>(opcional)</span><textarea name="proibido" rows="2" maxlength="400" placeholder="Ex.: mexer nas unidades de rede N: e O:; enviar e-mail sem eu ver"></textarea></label>
     </div>
     <div class="conn"><b>Conexões</b><ul id="setupConn"></ul></div>
-    <div class="sf"><small>Seus dados ficam na sua conta do Claude. Nada é enviado sem sua aprovação.</small><button class="btn y" type="submit">Salvar e começar</button></div>
+    <div class="sf"><small>Salva sozinho. Nada é enviado sem sua aprovação.</small><button class="btn y" type="submit">Começar</button></div>
   </form>
 </dialog>
 <div class="drop" id="drop">Solte a planilha para o Dante</div>

@@ -390,9 +390,23 @@
       : r.status === 429 ? 'ocupado_voz' : 'erro_voz';
     return { code, status: r.status, message: m.slice(0, 200) };
   }
-  async function falaEleven(text, style) {
+  /* voz do ORION: a escolhida pela pessoa, senão a Elvis; se a ElevenLabs recusar (plano grátis), cai para a Grave, que é humana também */
+  const VOZ_ORION = 'zNEsdgTUa3ndwKry8Xcq';
+  const vozFora = {}; let reservaAviso = false;
+  const vozPedida = style => style === 'rounded' ? (vozId(AJ().vozOrion) || VOZ_ORION) : ((AJ().vozes || {})[style] || EL_VOZES[style] || EL_VOZES.rounded);
+  async function falaEleven(text, style, semReserva) {
+    const pedida = vozPedida(style), reserva = style === 'rounded' ? EL_VOZES.rounded : null;
+    const usar = !semReserva && reserva && vozFora[pedida] ? reserva : pedida;
+    try { return await geraEleven(text, usar); }
+    catch (e) {
+      if (semReserva || !reserva || usar === reserva || (e.code !== 'voz_paga' && e.code !== 'voz_nao_achada')) throw e;
+      vozFora[pedida] = e.code;
+      if (!reservaAviso) { reservaAviso = true; W.dispatchEvent(new CustomEvent('orion:aviso', { detail: VOZ_MSG[e.code] + ' Por enquanto o ORION fala com a voz Grave.' })); }
+      return geraEleven(text, reserva);
+    }
+  }
+  async function geraEleven(text, voice) {
     const a = AJ();
-    const voice = (style === 'rounded' && vozId(a.vozOrion)) || (a.vozes || {})[style] || EL_VOZES[style] || EL_VOZES.rounded;
     const body = JSON.stringify({ text: text.slice(0, 2400), model_id: a.vozModelo || 'eleven_multilingual_v2', voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } });
     let r;
     if (a.elevenKey) r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice) + '?output_format=mp3_44100_128', { method: 'POST', headers: { 'xi-api-key': String(a.elevenKey).replace(/\s+/g, ''), 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body });
@@ -519,7 +533,7 @@
   /* ---------- API pública da plataforma ---------- */
   const API = W.ORION_PLATFORM = {
     estado, ajustes: AJ, ready: srvReady,
-    salvar(patch) { if (patch && ('elevenKey' in patch || 'vozOrion' in patch || 'vozModo' in patch)) vozAviso = false; const a = Object.assign(AJ(), patch); for (const k in a) if (a[k] === '' || a[k] == null) delete a[k]; LS.set('orion-ajustes', a); emit(); return a; },
+    salvar(patch) { if (patch && ('elevenKey' in patch || 'vozOrion' in patch || 'vozModo' in patch)) { vozAviso = false; reservaAviso = false; if ('elevenKey' in patch) for (const k in vozFora) delete vozFora[k]; } const a = Object.assign(AJ(), patch); for (const k in a) if (a[k] === '' || a[k] == null) delete a[k]; LS.set('orion-ajustes', a); emit(); return a; },
     async conectar(prov) { if (prov === 'microsoft') await msLogin(); else await googleLogin(); },
     async reconectar() { const c = conta(); if (!c) return; if (c.prov === 'microsoft') await msLogin(); else await googleLogin(); },
     async sair() {
@@ -535,11 +549,19 @@
       await tts.stop(); vozAviso = false;
       const t = 'Olá. Eu sou o ORION. É assim que eu soo.';
       if (AJ().vozModo === 'mudo') return 'mudo';
-      if (estado().vozReal) { const url = await falaEleven(t, 'rounded'); await tts.add(t, { voice: 'rounded', url }); return 'realista'; }
+      if (estado().vozReal) {
+        try { const url = await falaEleven(t, 'rounded', true); await tts.add(t, { voice: 'rounded', url }); return 'realista'; }
+        catch (e) {
+          if (e.code !== 'voz_paga' && e.code !== 'voz_nao_achada') throw e;
+          vozFora[vozPedida('rounded')] = e.code; reservaAviso = true;
+          const url = await falaEleven(t, 'rounded'); await tts.add(t, { voice: 'rounded', url });
+          return { reserva: true, code: e.code };
+        }
+      }
       await tts.add(t, { voice: 'rounded' }); return 'navegador';
     },
     vozId, vozMsg: VOZ_MSG,
-    vozesProntas: [['nPczCjzI2devNBz1zQrb', 'Grave'], ['JBFqnCBsd6RMkjVDRZzb', 'Narrador'], ['onwK4e9ZLuTAKqWW03F9', 'Sério'], ['TX3LPaxmHKxFdv7VOQHJ', 'Jovem']],
+    vozesProntas: [[VOZ_ORION, 'Elvis'], ['nPczCjzI2devNBz1zQrb', 'Grave'], ['JBFqnCBsd6RMkjVDRZzb', 'Narrador'], ['onwK4e9ZLuTAKqWW03F9', 'Sério'], ['TX3LPaxmHKxFdv7VOQHJ', 'Jovem']],
     dados,
   };
   /* renova o acesso do Google aproveitando um toque da pessoa (o navegador só abre a janela num toque) */

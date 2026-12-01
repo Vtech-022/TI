@@ -1569,6 +1569,8 @@
     const f = $('#setupForm');
     for (const k of Object.keys(P)) { const el = f.elements[k]; if (el) el.value = P[k] || ''; }
     $('#setupTitle').textContent = first ? 'Bem-vindo ao ORION' : 'Seu perfil';
+    $('#setup .sf small').textContent = SALVA_TXT();
+    $('#setup .sf .btn').textContent = first ? 'Começar' : 'Pronto';
     $('#setupLead').textContent = first ? 'Em um minuto a equipe passa a trabalhar para você: com o seu nome, a sua caixa de e-mail, a sua agenda e os seus padrões. Tudo fica salvo só na sua conta.' : 'O que a equipe sabe sobre você. Mude quando quiser.';
     if (SOLO) {
       const e = window.ORION_PLATFORM.estado();
@@ -1593,6 +1595,21 @@
     if (SOLO && !window.ORION_PLATFORM.estado().provedor) setTimeout(conexoes, 700);
   });
   $('#setup').addEventListener('cancel', e => { if (!P.nome) e.preventDefault(); });
+  /* o perfil salva sozinho enquanto a pessoa digita */
+  const SALVA_TXT = () => (SOLO ? 'Salva sozinho, só neste navegador.' : 'Salva sozinho na sua conta do Claude.') + ' Nada é enviado sem sua aprovação.';
+  let profT = null;
+  function profAuto() {
+    clearTimeout(profT);
+    const f = $('#setupForm');
+    for (const k of Object.keys(P)) { const el = f.elements[k]; if (el) P[k] = el.value.trim(); }
+    if (!P.nome) return;
+    saveProfile();
+    const sm = $('#setup .sf small'); sm.textContent = 'Salvo ✓'; sm.classList.add('on');
+    clearTimeout(profAuto.t); profAuto.t = setTimeout(() => { sm.classList.remove('on'); sm.textContent = SALVA_TXT(); }, 2200);
+  }
+  $('#setupForm').addEventListener('input', () => { clearTimeout(profT); profT = setTimeout(profAuto, 500); });
+  $('#setupForm').addEventListener('change', profAuto);
+  $('#setup').addEventListener('close', () => { if (profT) profAuto(); });
   $('#me').addEventListener('click', () => openSetup(false));
 
   /* ---------------- partida ---------------- */

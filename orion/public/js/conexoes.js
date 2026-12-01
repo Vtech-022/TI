@@ -16,6 +16,10 @@
   dlg.id = 'conexoes'; dlg.className = 'cx'; dlg.setAttribute('aria-labelledby', 'cxTitle');
   document.body.appendChild(dlg);
   let apagar = false, teste = '', testeVoz = '';
+  /* chaves aparecem como pontinhos sem virar "senha": assim o navegador não pede para salvar senha a cada vez */
+  const SEC = (window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc')) ? 'text" class="sec' : 'password';
+  const SEC_ATTR = ' autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true"';
+  const cortada = k => !!k && (k.replace(/\s+/g, '').length < 60 || !/^sk-ant-/.test(k.trim()));
 
   function render() {
     const e = P.estado(), a = P.ajustes();
@@ -33,14 +37,15 @@
           (!e.googleOk ? '<label>ID do cliente Google<input data-k="googleClientId" value="' + esc(a.googleClientId || '') + '" placeholder="000000000000-xxxx.apps.googleusercontent.com" autocomplete="off"></label>' : '') +
           (!e.microsoftOk ? '<label>ID do aplicativo Microsoft<input data-k="microsoftClientId" value="' + esc(a.microsoftClientId || '') + '" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>' : '') + '</details>' : '');
     }
-    const ia = '<div class="cxrow"><span class="cxdot ' + (e.ia ? 'ok' : '') + '"></span><p>' + (e.iaFonte === 'servidor' ? 'Liberado por quem publicou este site.' : e.iaFonte ? 'Usando a sua chave.' : 'Desligado: cole uma chave da Anthropic para o ORION pensar.') + '</p></div>' +
-      (e.codigo && !a.claudeKey ? '<label>Código de acesso do site<input type="password" data-k="codigo" value="' + esc(a.codigo || '') + '" autocomplete="off" placeholder="Peça a quem publicou"></label>' : '') +
-      '<label>Sua chave da Anthropic <span>(opcional se o site já libera)</span><input type="password" data-k="claudeKey" value="' + esc(a.claudeKey || '') + '" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"></label>' +
+    const ia = '<div class="cxrow"><span class="cxdot ' + (e.ia && !(e.iaFonte !== 'servidor' && cortada(a.claudeKey)) ? 'ok' : '') + '"></span><p>' + (e.iaFonte === 'servidor' ? 'Liberado por quem publicou este site.' : e.iaFonte ? 'Usando a sua chave.' : 'Desligado: cole uma chave da Anthropic para o ORION pensar.') + '</p></div>' +
+      (e.codigo && !a.claudeKey ? '<label>Código de acesso do site<input type="' + SEC + '" data-k="codigo" value="' + esc(a.codigo || '') + '"' + SEC_ATTR + ' placeholder="Peça a quem publicou"></label>' : '') +
+      '<label>Sua chave da Anthropic <span>(opcional se o site já libera)</span><input type="' + SEC + '" data-k="claudeKey" value="' + esc(a.claudeKey || '') + '" placeholder="sk-ant-…"' + SEC_ATTR + '></label>' +
+      (cortada(a.claudeKey) ? '<p class="cxnote bad">' + esc(erro({ code: 'chave_cortada', n: a.claudeKey.replace(/\s+/g, '').length })) + '</p>' : '') +
       '<div class="cxline"><div class="seg" role="group" aria-label="Nível do cérebro">' + [['rapido', 'Rápido'], ['', 'Equilibrado'], ['maximo', 'Máximo']].map(([k, t]) => '<button type="button" data-nivel="' + k + '" aria-pressed="' + ((a.nivel || '') === k) + '">' + t + '</button>').join('') + '</div>' +
       '<button type="button" class="btn" data-act="testar-ia">Testar</button><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Criar chave ↗</a></div>' + (teste ? '<p class="cxnote">' + esc(teste) + '</p>' : '');
     const modo = a.vozModo || 'realista';
     const voz = '<div class="seg" role="group" aria-label="Tipo de voz">' + [['realista', 'Realista'], ['navegador', 'Do navegador'], ['mudo', 'Sem voz']].map(([k, t]) => '<button type="button" data-voz="' + k + '" aria-pressed="' + (modo === k) + '">' + t + '</button>').join('') + '</div>' +
-      (modo === 'realista' ? '<label>Chave da ElevenLabs <span>(voz humana de verdade)</span><input type="password" data-k="elevenKey" value="' + esc(a.elevenKey || '') + '" placeholder="' + (e.vozReal && !a.elevenKey ? 'Liberada por quem publicou' : 'sk_…') + '" autocomplete="off" spellcheck="false"></label>' +
+      (modo === 'realista' ? '<label>Chave da ElevenLabs <span>(voz humana de verdade)</span><input type="' + SEC + '" data-k="elevenKey" value="' + esc(a.elevenKey || '') + '" placeholder="' + (e.vozReal && !a.elevenKey ? 'Liberada por quem publicou' : 'sk_…') + '"' + SEC_ATTR + '></label>' +
         '<div class="cxvozes"><b>Voz do ORION</b><div class="seg" role="group" aria-label="Vozes prontas">' + P.vozesProntas.map(([id, t]) => '<button type="button" data-vozid="' + id + '" aria-pressed="' + ((P.vozId(a.vozOrion) || P.vozesProntas[0][0]) === id) + '">' + t + '</button>').join('') + '</div></div>' +
         '<label>Ou cole o link de uma voz da ElevenLabs <span>(vozes da Biblioteca pedem plano pago)</span><input data-k="vozOrion" value="' + esc(P.vozesProntas.some(v => v[0] === P.vozId(a.vozOrion)) ? '' : (a.vozOrion || '')) + '" placeholder="https://elevenlabs.io/voices/…" autocomplete="off" spellcheck="false"></label>' +
         (a.vozOrion && !P.vozId(a.vozOrion) ? '<p class="cxnote bad">Não achei o ID da voz nesse texto. Cole o link da página da voz.</p>' : a.vozOrion && !P.vozesProntas.some(v => v[0] === P.vozId(a.vozOrion)) ? '<p class="cxnote">Voz escolhida: ' + esc(P.vozId(a.vozOrion)) + '</p>' : '') +
@@ -54,29 +59,50 @@
       '<section><h3><i>3</i>Voz e microfone</h3>' + voz + '</section>' +
       '<section><h3><i>4</i>Aplicativo</h3>' + app + '</section>' +
       '<section class="cxpriv"><h3>Privacidade</h3><p>Suas chaves, seu perfil e as entregas ficam guardados só neste navegador, neste computador.</p><button type="button" class="btn' + (apagar ? ' hot' : '') + '" data-act="apagar">' + (apagar ? 'Toque de novo para apagar tudo' : 'Apagar tudo deste navegador') + '</button></section>' +
-      '<footer><button class="btn y" value="ok">Pronto</button></footer></form>';
+      '<footer><span class="cxsalvo" aria-live="polite">Tudo salva sozinho enquanto você digita.</span><button class="btn y" value="ok">Pronto</button></footer></form>';
   }
-  let saveT = null;
+  /* salva sozinho: enquanto digita, ao sair do campo, ao fechar e ao sair da página */
+  let saveT = null, pend = null;
+  function salvo() {
+    const el = dlg.querySelector('.cxsalvo'); if (!el) return;
+    el.textContent = 'Salvo ✓'; el.classList.add('on');
+    clearTimeout(salvo.t); salvo.t = setTimeout(() => { el.classList.remove('on'); el.textContent = 'Tudo salva sozinho enquanto você digita.'; }, 2400);
+  }
+  function flush() {
+    clearTimeout(saveT); if (!pend) return;
+    const p = pend; pend = null; P.salvar(p); salvo();
+    if ('vozOrion' in p || 'elevenKey' in p) testeVoz = '';
+    if ('claudeKey' in p) teste = '';
+    if ('googleClientId' in p || 'microsoftClientId' in p) render();
+  }
   dlg.addEventListener('input', ev => {
     const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
-    clearTimeout(saveT); const v = ev.target.value.trim();
-    saveT = setTimeout(() => { P.salvar({ [k]: v }); if (k === 'vozOrion' || k === 'elevenKey') testeVoz = ''; if (k === 'claudeKey') teste = ''; if (k === 'googleClientId' || k === 'microsoftClientId') render(); }, 450);
+    pend = Object.assign(pend || {}, { [k]: ev.target.value.trim() });
+    clearTimeout(saveT); saveT = setTimeout(flush, 350);
   });
+  /* ao sair do campo: salva e atualiza os avisos (chave incompleta, voz escolhida) */
+  dlg.addEventListener('change', ev => { flush(); const k = ev.target.dataset && ev.target.dataset.k; if (k === 'claudeKey' || k === 'vozOrion') render(); });
+  dlg.addEventListener('close', flush);
+  window.addEventListener('pagehide', flush);
   dlg.addEventListener('click', async ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.con) { ev.preventDefault(); b.disabled = true; try { await P.conectar(b.dataset.con); toast('Conta conectada. A Lia já pode ler sua caixa.'); } catch (e) { toast(erro(e)); } render(); return; }
     if (b.dataset.nivel != null) { ev.preventDefault(); P.salvar({ nivel: b.dataset.nivel }); render(); return; }
     if (b.dataset.voz) { ev.preventDefault(); P.salvar({ vozModo: b.dataset.voz }); testeVoz = ''; render(); return; }
-    if (b.dataset.vozid) { ev.preventDefault(); P.salvar({ vozOrion: b.dataset.vozid === P.vozesProntas[0][0] ? '' : b.dataset.vozid }); testeVoz = ''; render(); try { await P.testarVoz(); } catch (e) { testeVoz = erro(e); render(); } return; }
+    if (b.dataset.vozid) { ev.preventDefault(); P.salvar({ vozOrion: b.dataset.vozid === P.vozesProntas[0][0] ? '' : b.dataset.vozid }); testeVoz = 'Gerando a voz…'; render(); salvo(); try { testeVoz = vozResultado(await P.testarVoz()); } catch (e) { testeVoz = erro(e); } render(); return; }
     const act = b.dataset.act; if (!act) return;
     ev.preventDefault();
     if (act === 'reconectar') { try { await P.reconectar(); toast('Reconectado.'); } catch (e) { toast(erro(e)); } render(); }
     if (act === 'sair') { await P.sair(); toast('Conta desconectada deste navegador.'); render(); }
     if (act === 'testar-ia') { teste = 'Testando…'; render(); try { await P.testarIA(); teste = 'Funcionando. O ORION já pensa com o Claude.'; } catch (e) { teste = erro(e); } render(); }
-    if (act === 'ouvir') { testeVoz = 'Gerando a voz…'; render(); try { const m = await P.testarVoz(); testeVoz = m === 'realista' ? 'Voz realista funcionando.' : m === 'mudo' ? 'A voz está desligada.' : 'Tocando a voz do navegador.'; } catch (e) { testeVoz = erro(e); } render(); }
+    if (act === 'ouvir') { flush(); testeVoz = 'Gerando a voz…'; render(); try { testeVoz = vozResultado(await P.testarVoz()); } catch (e) { testeVoz = erro(e); } render(); }
     if (act === 'instalar' && instalar) { instalar.prompt(); try { await instalar.userChoice; } catch (e) { /* ok */ } instalar = null; render(); }
     if (act === 'apagar') { if (!apagar) { apagar = true; render(); setTimeout(() => { apagar = false; if (dlg.open) render(); }, 5000); return; } P.apagarTudo(); apagar = false; toast('Tudo apagado deste navegador.'); setTimeout(() => location.reload(), 900); }
   });
+  function vozResultado(m) {
+    if (m && m.reserva) return P.vozMsg[m.code] + ' Tocou a voz Grave no lugar, e o ORION vai usar ela até a sua voz ser liberada.';
+    return m === 'realista' ? 'Voz realista funcionando.' : m === 'mudo' ? 'A voz está desligada.' : 'Tocando a voz do navegador (a robótica). Para a voz humana, cole a chave da ElevenLabs.';
+  }
   function erro(e) {
     const c = e && e.code;
     if (c === 'chave_cortada') return 'Essa chave está incompleta: tem ' + (e.n || 0) + ' caracteres, e uma chave inteira tem mais de 100 e começa com sk-ant-. A Anthropic só mostra a chave inteira uma vez, na hora em que ela é criada. Clique em Criar chave, gere uma nova e copie na hora.';
