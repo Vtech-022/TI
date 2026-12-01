@@ -4,7 +4,7 @@ export default async () => {
   return new Response(JSON.stringify({
     googleClientId: env('GOOGLE_CLIENT_ID'),
     microsoftClientId: env('MICROSOFT_CLIENT_ID'),
-    ia: !!env('ANTHROPIC_API_KEY'),
+    ia: !!env('ORION_ANTHROPIC_KEY'),
     voz: !!env('ELEVENLABS_API_KEY'),
     codigo: !!env('ORION_CODIGO'),
   }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

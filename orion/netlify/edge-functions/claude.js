@@ -1,10 +1,12 @@
-/* ORION · cérebro pelo servidor: só é usado quando o site tem a variável ANTHROPIC_API_KEY
+/* ORION · cérebro pelo servidor: só é usado quando o site tem a variável ORION_ANTHROPIC_KEY
+   (nome próprio de propósito: o Netlify injeta ANTHROPIC_API_KEY sozinho para o AI Gateway, e isso
+   não pode liberar o cérebro para qualquer visitante)
    e a pessoa não colou a própria chave. Repassa a resposta em fluxo, sem guardar nada. */
 const MODELOS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: { message: 'Use POST.' } }, 405);
-  const key = (Netlify.env.get('ANTHROPIC_API_KEY') || '').trim();
+  const key = (Netlify.env.get('ORION_ANTHROPIC_KEY') || '').trim();
   if (!key) return json({ error: { message: 'Este site não tem chave da Anthropic. Cole a sua em Conexões.' } }, 501);
   const codigo = (Netlify.env.get('ORION_CODIGO') || '').trim();
   if (codigo && req.headers.get('x-orion-codigo') !== codigo) return json({ error: { message: 'Código de acesso do site inválido.' } }, 401);

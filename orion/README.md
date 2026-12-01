@@ -24,14 +24,14 @@ Tudo fica guardado só naquele navegador: perfil, chaves, entregas e preferênci
 |---|---|---|
 | `GOOGLE_CLIENT_ID` | Login do Google (Gmail e Agenda) | Para quem usa Google |
 | `MICROSOFT_CLIENT_ID` | Login da Microsoft (Outlook e Calendário) | Para quem usa Microsoft |
-| `ANTHROPIC_API_KEY` | Cérebro liberado para todos, na sua conta | Não: cada pessoa pode usar a própria chave |
+| `ORION_ANTHROPIC_KEY` | Cérebro liberado para todos, na sua conta (chave da Anthropic) | Não: cada pessoa pode usar a própria chave |
 | `ELEVENLABS_API_KEY` | Voz realista liberada para todos | Não |
 | `ORION_CODIGO` | Código que a pessoa digita em Conexões para usar as suas chaves | Recomendado se você liberar chaves |
 | `OPENSKY_CLIENT_ID` e `OPENSKY_CLIENT_SECRET` | Mais consultas de aviões no Olho de Deus | Não |
 
 4. Faça um novo deploy depois de criar as variáveis.
 
-> Sem `ANTHROPIC_API_KEY` e `ELEVENLABS_API_KEY`, ninguém gasta da sua conta: cada pessoa cola a própria chave em Conexões. As chaves das variáveis ficam só no servidor e nunca aparecem no navegador.
+> Sem `ORION_ANTHROPIC_KEY` e `ELEVENLABS_API_KEY`, ninguém gasta da sua conta: cada pessoa cola a própria chave em Conexões. As chaves das variáveis ficam só no servidor e nunca aparecem no navegador.
 
 ## Login do Google (Gmail e Google Agenda)
 
@@ -45,7 +45,7 @@ Tudo fica guardado só naquele navegador: perfil, chaves, entregas e preferênci
 4. Em **Usuários de teste**, adicione o e-mail de cada pessoa que vai usar (até 100).
 5. Em **Credenciais › Criar credenciais › ID do cliente OAuth**:
    - tipo: **Aplicativo da Web**;
-   - em **Origens JavaScript autorizadas**, coloque o endereço do site (ex.: `https://seu-orion.netlify.app`).
+   - em **Origens JavaScript autorizadas**, coloque o endereço do site (ex.: `https://orion-assistente.netlify.app`).
 6. Copie o **ID do cliente** e coloque na variável `GOOGLE_CLIENT_ID`.
 
 Observações importantes:
@@ -56,7 +56,7 @@ Observações importantes:
 
 1. Em [entra.microsoft.com](https://entra.microsoft.com), abra **Registros de aplicativo › Novo registro**.
 2. Nome: “ORION”. Tipos de conta: **Contas em qualquer diretório organizacional e contas Microsoft pessoais**.
-3. Em **URI de redirecionamento**, escolha **Aplicativo de página única (SPA)** e coloque `https://seu-orion.netlify.app/auth.html`.
+3. Em **URI de redirecionamento**, escolha **Aplicativo de página única (SPA)** e coloque `https://orion-assistente.netlify.app/auth.html`.
 4. Em **Permissões de API › Microsoft Graph › Permissões delegadas**, adicione `User.Read`, `Mail.ReadWrite` e `Calendars.Read`.
 5. Copie o **ID do aplicativo (cliente)** e coloque na variável `MICROSOFT_CLIENT_ID`.
 
