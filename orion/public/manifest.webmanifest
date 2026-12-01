@@ -1,0 +1,16 @@
+{
+  "name": "ORION",
+  "short_name": "ORION",
+  "description": "Seu assistente de voz com uma equipe de agentes: e-mails, agenda, entregas e o mundo ao vivo.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "icons/orion-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/orion-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/orion-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

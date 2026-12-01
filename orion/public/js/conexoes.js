@@ -1,0 +1,84 @@
+/* ORION · Conexões (só na versão independente, fora do Claude).
+   Cada pessoa liga a própria conta de e-mail e agenda, o cérebro e a voz.
+   Tudo fica salvo neste navegador. */
+(function () {
+  'use strict';
+  const P = window.ORION_PLATFORM;
+  if (!P) return;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let instalar = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if ($('#conexoes') && $('#conexoes').open) render(); });
+  const G_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.6 11.6 0 0012 0 12 12 0 001.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
+  const M_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10.5v10.5H1z"/><path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00A4EF" d="M1 12.5h10.5V23H1z"/><path fill="#FFB900" d="M12.5 12.5H23V23H12.5z"/></svg>';
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'conexoes'; dlg.className = 'cx'; dlg.setAttribute('aria-labelledby', 'cxTitle');
+  document.body.appendChild(dlg);
+  let apagar = false, teste = '';
+
+  function render() {
+    const e = P.estado(), a = P.ajustes();
+    const nomeProv = e.provedor === 'microsoft' ? 'Outlook e Calendário da Microsoft' : 'Gmail e Google Agenda';
+    let mail;
+    if (e.provedor) {
+      mail = '<div class="cxok"><span class="cxav">' + (e.provedor === 'microsoft' ? M_ICON : G_ICON) + '</span><div><b>' + esc(e.email || 'Conta conectada') + '</b><small>' + nomeProv + (e.tokenOk ? ' · conectado' : ' · a sessão expirou') + '</small></div>' +
+        '<button type="button" class="btn' + (e.tokenOk ? '' : ' hot') + '" data-act="reconectar">' + (e.tokenOk ? 'Reconectar' : 'Entrar de novo') + '</button><button type="button" class="btn" data-act="sair">Sair</button></div>' +
+        (e.provedor === 'google' ? '<p class="cxnote">O Google libera o acesso por 1 hora de cada vez. Quando expirar, o ORION pede de novo no seu próximo toque.</p>' : '');
+    } else {
+      mail = '<div class="cxprov">' +
+        '<button type="button" class="prov" data-con="google"' + (e.googleOk ? '' : ' disabled') + '>' + G_ICON + '<span><b>Entrar com Google</b><small>Gmail e Google Agenda</small></span></button>' +
+        '<button type="button" class="prov" data-con="microsoft"' + (e.microsoftOk ? '' : ' disabled') + '>' + M_ICON + '<span><b>Entrar com Microsoft</b><small>Outlook, Hotmail e Office 365</small></span></button></div>' +
+        (!e.googleOk || !e.microsoftOk ? '<details class="cxadv"><summary>' + (!e.googleOk && !e.microsoftOk ? 'O login ainda não foi configurado neste site' : 'Um dos logins ainda não foi configurado') + '</summary><p>Quem publicou o ORION cadastra o site no Google e na Microsoft uma única vez (veja o guia). Se você recebeu um ID, cole aqui:</p>' +
+          (!e.googleOk ? '<label>ID do cliente Google<input data-k="googleClientId" value="' + esc(a.googleClientId || '') + '" placeholder="000000000000-xxxx.apps.googleusercontent.com" autocomplete="off"></label>' : '') +
+          (!e.microsoftOk ? '<label>ID do aplicativo Microsoft<input data-k="microsoftClientId" value="' + esc(a.microsoftClientId || '') + '" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>' : '') + '</details>' : '');
+    }
+    const ia = '<div class="cxrow"><span class="cxdot ' + (e.ia ? 'ok' : '') + '"></span><p>' + (e.iaFonte === 'servidor' ? 'Liberado por quem publicou este site.' : e.iaFonte ? 'Usando a sua chave.' : 'Desligado: cole uma chave da Anthropic para o ORION pensar.') + '</p></div>' +
+      (e.codigo && !a.claudeKey ? '<label>Código de acesso do site<input type="password" data-k="codigo" value="' + esc(a.codigo || '') + '" autocomplete="off" placeholder="Peça a quem publicou"></label>' : '') +
+      '<label>Sua chave da Anthropic <span>(opcional se o site já libera)</span><input type="password" data-k="claudeKey" value="' + esc(a.claudeKey || '') + '" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"></label>' +
+      '<div class="cxline"><div class="seg" role="group" aria-label="Nível do cérebro">' + [['rapido', 'Rápido'], ['', 'Equilibrado'], ['maximo', 'Máximo']].map(([k, t]) => '<button type="button" data-nivel="' + k + '" aria-pressed="' + ((a.nivel || '') === k) + '">' + t + '</button>').join('') + '</div>' +
+      '<button type="button" class="btn" data-act="testar-ia">Testar</button><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Criar chave ↗</a></div>' + (teste ? '<p class="cxnote">' + esc(teste) + '</p>' : '');
+    const modo = a.vozModo || 'realista';
+    const voz = '<div class="seg" role="group" aria-label="Tipo de voz">' + [['realista', 'Realista'], ['navegador', 'Do navegador'], ['mudo', 'Sem voz']].map(([k, t]) => '<button type="button" data-voz="' + k + '" aria-pressed="' + (modo === k) + '">' + t + '</button>').join('') + '</div>' +
+      (modo === 'realista' ? '<label>Chave da ElevenLabs <span>(voz humana de verdade)</span><input type="password" data-k="elevenKey" value="' + esc(a.elevenKey || '') + '" placeholder="' + (e.vozReal && !a.elevenKey ? 'Liberada por quem publicou' : 'sk_…') + '" autocomplete="off" spellcheck="false"></label>' +
+        '<label>Voz do ORION <span>(ID de uma voz da biblioteca, opcional)</span><input data-k="vozOrion" value="' + esc(a.vozOrion || '') + '" placeholder="Padrão: voz masculina grave" autocomplete="off" spellcheck="false"></label>' +
+        (!e.vozReal ? '<p class="cxnote">Sem chave, o ORION usa a melhor voz em português do seu navegador. No Edge, as vozes “Natural” soam bem mais humanas.</p>' : '') : '') +
+      '<div class="cxline"><button type="button" class="btn" data-act="ouvir">Ouvir um teste</button><a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener">Escolher vozes ↗</a></div>' +
+      '<div class="cxrow"><span class="cxdot ' + (e.mic ? 'ok' : '') + '"></span><p>' + (e.mic ? 'Microfone pronto: toque no centro da tela e fale.' : 'Este navegador não reconhece fala. Use o Chrome ou o Edge para falar com o ORION.') + '</p></div>';
+    const app = instalar ? '<button type="button" class="btn y" data-act="instalar">Instalar o ORION neste computador</button>' : '<p class="cxnote">Para virar aplicativo: no Chrome ou no Edge, abra o menu ⋮ e escolha “Instalar ORION”. No celular, “Adicionar à tela inicial”.</p>';
+    dlg.innerHTML = '<form method="dialog" class="cxf"><header><span class="dotlogo"></span><div><h2 id="cxTitle">Conexões</h2><p>Tudo fica só neste navegador. O ORION lê seus e-mails e sua agenda para te ajudar e prepara rascunhos; nada é enviado sem você.</p></div><button class="x" value="x" aria-label="Fechar">×</button></header>' +
+      '<section><h3><i>1</i>E-mail e agenda</h3>' + mail + '</section>' +
+      '<section><h3><i>2</i>Cérebro</h3>' + ia + '</section>' +
+      '<section><h3><i>3</i>Voz e microfone</h3>' + voz + '</section>' +
+      '<section><h3><i>4</i>Aplicativo</h3>' + app + '</section>' +
+      '<section class="cxpriv"><h3>Privacidade</h3><p>Suas chaves, seu perfil e as entregas ficam guardados só neste navegador, neste computador.</p><button type="button" class="btn' + (apagar ? ' hot' : '') + '" data-act="apagar">' + (apagar ? 'Toque de novo para apagar tudo' : 'Apagar tudo deste navegador') + '</button></section>' +
+      '<footer><button class="btn y" value="ok">Pronto</button></footer></form>';
+  }
+  let saveT = null;
+  dlg.addEventListener('input', ev => {
+    const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
+    clearTimeout(saveT); const v = ev.target.value.trim();
+    saveT = setTimeout(() => { P.salvar({ [k]: v }); if (k === 'googleClientId' || k === 'microsoftClientId') render(); }, 450);
+  });
+  dlg.addEventListener('click', async ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.con) { ev.preventDefault(); b.disabled = true; try { await P.conectar(b.dataset.con); toast('Conta conectada. A Lia já pode ler sua caixa.'); } catch (e) { toast(erro(e)); } render(); return; }
+    if (b.dataset.nivel != null) { ev.preventDefault(); P.salvar({ nivel: b.dataset.nivel }); render(); return; }
+    if (b.dataset.voz) { ev.preventDefault(); P.salvar({ vozModo: b.dataset.voz }); render(); return; }
+    const act = b.dataset.act; if (!act) return;
+    ev.preventDefault();
+    if (act === 'reconectar') { try { await P.reconectar(); toast('Reconectado.'); } catch (e) { toast(erro(e)); } render(); }
+    if (act === 'sair') { await P.sair(); toast('Conta desconectada deste navegador.'); render(); }
+    if (act === 'testar-ia') { teste = 'Testando…'; render(); try { await P.testarIA(); teste = 'Funcionando. O ORION já pensa com o Claude.'; } catch (e) { teste = erro(e); } render(); }
+    if (act === 'ouvir') { try { await P.testarVoz(); } catch (e) { toast(erro(e)); } }
+    if (act === 'instalar' && instalar) { instalar.prompt(); try { await instalar.userChoice; } catch (e) { /* ok */ } instalar = null; render(); }
+    if (act === 'apagar') { if (!apagar) { apagar = true; render(); setTimeout(() => { apagar = false; if (dlg.open) render(); }, 5000); return; } P.apagarTudo(); apagar = false; toast('Tudo apagado deste navegador.'); setTimeout(() => location.reload(), 900); }
+  });
+  function erro(e) {
+    const c = e && e.code;
+    return ({ sem_client_google: 'O login do Google ainda não foi configurado neste site.', sem_client_ms: 'O login da Microsoft ainda não foi configurado neste site.', popup_bloqueado: 'O navegador bloqueou a janela de login. Libere pop-ups para este site e tente de novo.', dismissed: 'A janela de login foi fechada antes de terminar.', negado: 'O acesso não foi autorizado. Tente de novo e aceite as permissões pedidas.', chave_invalida: 'A chave da Anthropic foi recusada. Confira se copiou inteira.', codigo_invalido: 'O código de acesso não confere.', sem_chave: 'Falta a chave da Anthropic.', rate_limited: 'Limite de uso atingido agora. Tente em instantes.', rede: 'Sem conexão com a internet agora.', ocupado: 'O Claude está sobrecarregado agora. Tente em instantes.' }[c]) || ('Não deu certo' + (e && e.message ? ': ' + e.message : '.'));
+  }
+  function toast(t) { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3600); }
+  window.ORION_CONEXOES = { abrir() { apagar = false; teste = ''; render(); if (!dlg.open) dlg.showModal(); }, erro };
+  window.addEventListener('orion:conexao', () => { const ae = document.activeElement; if (dlg.open && !(ae && ae.tagName === 'INPUT' && dlg.contains(ae))) render(); });
+})();
