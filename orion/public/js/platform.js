@@ -19,6 +19,7 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ok */ } },
   };
   const AJ = () => LS.get('orion-ajustes', {}) || {};
+  let vozErro = ''; const vozFora = {}; /* último motivo da voz realista falhar; vozes recusadas pela ElevenLabs */
   const conta = () => LS.get('orion-conta', null);
   const srv = { ia: false, voz: false, codigo: false, dados: false, googleClientId: '', microsoftClientId: '' };
   const srvReady = fetch('/api/config', { cache: 'no-store' })
@@ -36,6 +37,7 @@
       mic: !!SRC, provedor: c ? c.prov : null, email: c ? c.email || '' : '', nome: c ? c.nome || '' : '',
       tokenOk: c ? (c.prov === 'google' ? !!(gTok && gTok.exp > Date.now()) : true) : false,
       googleOk: !!gid(), microsoftOk: !!mid(), codigo: srv.codigo,
+      vozErro, vozReserva: (() => { try { return !!vozFora[vozPedida('rounded')]; } catch (e) { return false; } })(),
     };
   }
   let emitT = null;
@@ -366,6 +368,7 @@
     return vs.slice().sort((a, b) => score(b) - score(a))[0];
   }
   let vozAviso = false;
+  const textoErroVoz = e => VOZ_MSG[e && e.code] || ('A voz realista falhou' + (e && e.message ? ': ' + e.message : '.'));
   /* aceita o ID puro ou qualquer link da ElevenLabs (elevenlabs.io/voices/ID, ?voiceId=ID, …) */
   function vozId(v) { let id = '', m; const re = /(?:^|[^A-Za-z0-9])([A-Za-z0-9]{20})(?=$|[^A-Za-z0-9])/g; while ((m = re.exec(String(v || '')))) id = m[1]; return id; }
   const VOZ_MSG = {
@@ -392,7 +395,7 @@
   }
   /* voz do ORION: a escolhida pela pessoa, senão a Elvis; se a ElevenLabs recusar (plano grátis), cai para a Grave, que é humana também */
   const VOZ_ORION = 'zNEsdgTUa3ndwKry8Xcq';
-  const vozFora = {}; let reservaAviso = false;
+  let reservaAviso = false;
   const vozPedida = style => style === 'rounded' ? (vozId(AJ().vozOrion) || VOZ_ORION) : ((AJ().vozes || {})[style] || EL_VOZES[style] || EL_VOZES.rounded);
   async function falaEleven(text, style, semReserva) {
     const pedida = vozPedida(style), reserva = style === 'rounded' ? EL_VOZES.rounded : null;
@@ -443,8 +446,8 @@
         const it = { text: String(text || ''), voice: (o && o.voice) || 'rounded' };
         if (o && o.url) it.url = o.url;
         else if (estado().vozReal) {
-          try { it.url = await falaEleven(it.text, it.voice); }
-          catch (e) { if (!vozAviso) { vozAviso = true; W.dispatchEvent(new CustomEvent('orion:aviso', { detail: (VOZ_MSG[e.code] || 'A voz realista falhou agora.') + ' Usando a voz do navegador.' })); } }
+          try { it.url = await falaEleven(it.text, it.voice); if (vozErro) { vozErro = ''; emit(); } }
+          catch (e) { vozErro = textoErroVoz(e); emit(); if (!vozAviso) { vozAviso = true; W.dispatchEvent(new CustomEvent('orion:aviso', { detail: (VOZ_MSG[e.code] || 'A voz realista falhou agora.') + ' Usando a voz do navegador.' })); } }
         }
         q.push(it); pump();
       },
@@ -546,13 +549,13 @@
     mailName() { const c = conta(); return c && c.prov === 'microsoft' ? 'Outlook' : 'Gmail'; },
     async testarIA() { const r = await sample('Responda apenas: ok', { modelTier: 'quick', maxTokens: 10 }); return r.text; },
     async testarVoz() {
-      await tts.stop(); vozAviso = false;
+      await tts.stop(); vozAviso = false; vozErro = '';
       const t = 'Olá. Eu sou o ORION. É assim que eu soo.';
       if (AJ().vozModo === 'mudo') return 'mudo';
       if (estado().vozReal) {
         try { const url = await falaEleven(t, 'rounded', true); await tts.add(t, { voice: 'rounded', url }); return 'realista'; }
         catch (e) {
-          if (e.code !== 'voz_paga' && e.code !== 'voz_nao_achada') throw e;
+          if (e.code !== 'voz_paga' && e.code !== 'voz_nao_achada') { vozErro = textoErroVoz(e); emit(); throw e; }
           vozFora[vozPedida('rounded')] = e.code; reservaAviso = true;
           const url = await falaEleven(t, 'rounded'); await tts.add(t, { voice: 'rounded', url });
           return { reserva: true, code: e.code };

@@ -1653,7 +1653,7 @@
     const e = window.ORION_PLATFORM.estado();
     $('#c-mail').textContent = e.provedor === 'microsoft' ? 'Outlook' : e.provedor === 'google' ? 'Gmail' : 'E-mail';
     chip('#c-brain', e.ia ? true : 'warn', e.ia ? 'Claude ligado (' + e.iaFonte + ')' : 'Desligado: toque para ligar em Conexões');
-    chip('#c-voice', e.mic ? true : 'warn', (e.vozReal ? 'Voz realista' : 'Voz do navegador') + (e.mic ? ' · microfone pronto' : ' · sem reconhecimento de fala neste navegador'));
+    chip('#c-voice', e.mic && !e.vozErro ? true : 'warn', (e.vozErro ? 'Voz do navegador. Motivo: ' + e.vozErro : e.vozReal ? (e.vozReserva ? 'Voz realista (Grave, a sua voz pede plano pago)' : 'Voz realista') : 'Voz do navegador') + (e.mic ? ' · microfone pronto' : ' · sem reconhecimento de fala neste navegador') + ' · toque para abrir Conexões');
     chip('#c-mail', e.provedor ? (e.tokenOk ? true : 'warn') : 'warn', e.provedor ? (e.tokenOk ? e.email + ' conectado' : 'Sessão expirada: toque para entrar de novo') : 'Toque para conectar seu e-mail');
     chip('#c-cal', e.provedor ? (e.tokenOk ? true : 'warn') : 'warn', e.provedor ? 'Agenda da mesma conta' : 'Toque para conectar sua agenda');
     chip('#c-web', e.ia ? true : 'warn', e.ia ? 'Pesquisa pelo Claude' : 'Liga junto com o cérebro');
