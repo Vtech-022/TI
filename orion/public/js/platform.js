@@ -54,7 +54,7 @@
   const MODELOS = { rapido: 'claude-haiku-5-5', padrao: 'claude-sonnet-5-5', maximo: 'claude-opus-5-5' };
   function modelo(tier) { const a = AJ(); if (a.nivel === 'maximo' && tier === 'padrao') return MODELOS.maximo; return MODELOS[tier] || MODELOS.padrao; }
   async function anthropic(body) {
-    const key = AJ().claudeKey;
+    const key = String(AJ().claudeKey || '').replace(/\s+/g, '');
     const headers = { 'content-type': 'application/json' };
     let url;
     if (key) { url = 'https://api.anthropic.com/v1/messages'; Object.assign(headers, { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }); }
@@ -66,8 +66,8 @@
     if (!r.ok) {
       let msg = '';
       try { const j = await r.json(); msg = (j.error && (j.error.message || j.error)) || j.message || ''; } catch (e) { /* sem corpo */ }
-      const code = r.status === 401 ? (key ? 'chave_invalida' : 'codigo_invalido') : r.status === 403 ? 'sem_acesso' : r.status === 429 ? 'rate_limited' : (r.status === 529 || r.status === 503) ? 'ocupado' : r.status === 400 ? 'bad_request' : 'erro_ia';
-      throw { code, message: String(msg).slice(0, 240), status: r.status };
+      const code = r.status === 401 ? (key ? (key.length < 60 || /…|\.\.\./.test(key) || !/^sk-ant-/.test(key) ? 'chave_cortada' : 'chave_invalida') : 'codigo_invalido') : r.status === 403 ? 'sem_acesso' : r.status === 429 ? 'rate_limited' : (r.status === 529 || r.status === 503) ? 'ocupado' : r.status === 400 ? 'bad_request' : 'erro_ia';
+      throw { code, message: String(msg).slice(0, 240), status: r.status, n: key.length };
     }
     return r;
   }
@@ -366,14 +366,38 @@
     return vs.slice().sort((a, b) => score(b) - score(a))[0];
   }
   let vozAviso = false;
+  /* aceita o ID puro ou qualquer link da ElevenLabs (elevenlabs.io/voices/ID, ?voiceId=ID, …) */
+  function vozId(v) { let id = '', m; const re = /(?:^|[^A-Za-z0-9])([A-Za-z0-9]{20})(?=$|[^A-Za-z0-9])/g; while ((m = re.exec(String(v || '')))) id = m[1]; return id; }
+  const VOZ_MSG = {
+    chave_voz: 'A chave da ElevenLabs foi recusada. Copie de novo a chave inteira (começa com sk_).',
+    permissao_voz: 'A chave da ElevenLabs não tem permissão de voz. Na ElevenLabs, em API Keys, edite a chave e libere “Text to Speech”.',
+    voz_paga: 'Essa voz é da Biblioteca da ElevenLabs, e a ElevenLabs só libera vozes da Biblioteca para outros apps (como o ORION) nos planos pagos. No plano grátis, escolha uma das vozes prontas.',
+    voz_nao_achada: 'Não achei essa voz na ElevenLabs. Confira o link ou o ID colado.',
+    cota_voz: 'Os créditos de voz da ElevenLabs acabaram neste mês.',
+    voz_bloqueada: 'A ElevenLabs travou o plano grátis desta conta por “atividade incomum” (costuma acontecer com VPN ou proxy).',
+    ocupado_voz: 'A ElevenLabs está ocupada agora. Tente em instantes.',
+  };
+  async function erroVoz(r) {
+    let d = {};
+    try { const j = await r.json(); d = (j && (j.detail || j)) || {}; if (typeof d === 'string') d = { message: d }; } catch (e) { /* sem corpo */ }
+    const c = String(d.code || d.status || ''), m = String(d.message || d.error || ''), t = c + ' ' + m;
+    const code = /unusual/i.test(t) ? 'voz_bloqueada'
+      : /quota|credits_?exceeded/i.test(t) ? 'cota_voz'
+      : /invalid_api_key|needs_authorization|api key is invalid/i.test(t) ? 'chave_voz'
+      : /permission/i.test(t) ? 'permissao_voz'
+      : r.status === 402 || /payment|paid|free|subscription|upgrade|plan/i.test(t) ? 'voz_paga'
+      : r.status === 404 || /voice_not_found|not found|does not exist/i.test(t) ? 'voz_nao_achada'
+      : r.status === 429 ? 'ocupado_voz' : 'erro_voz';
+    return { code, status: r.status, message: m.slice(0, 200) };
+  }
   async function falaEleven(text, style) {
     const a = AJ();
-    const voice = (style === 'rounded' && a.vozOrion) || (a.vozes || {})[style] || EL_VOZES[style] || EL_VOZES.rounded;
+    const voice = (style === 'rounded' && vozId(a.vozOrion)) || (a.vozes || {})[style] || EL_VOZES[style] || EL_VOZES.rounded;
     const body = JSON.stringify({ text: text.slice(0, 2400), model_id: a.vozModelo || 'eleven_multilingual_v2', voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } });
     let r;
-    if (a.elevenKey) r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice) + '?output_format=mp3_44100_128', { method: 'POST', headers: { 'xi-api-key': a.elevenKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body });
+    if (a.elevenKey) r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice) + '?output_format=mp3_44100_128', { method: 'POST', headers: { 'xi-api-key': String(a.elevenKey).replace(/\s+/g, ''), 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body });
     else r = await fetch('/api/voz', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, a.codigo ? { 'x-orion-codigo': a.codigo } : {}), body: JSON.stringify({ text: text.slice(0, 2400), voice, model: a.vozModelo || 'eleven_multilingual_v2' }) });
-    if (!r.ok) throw { code: r.status === 401 ? 'chave_voz' : r.status === 429 ? 'cota_voz' : 'erro_voz', status: r.status };
+    if (!r.ok) throw await erroVoz(r);
     return URL.createObjectURL(await r.blob());
   }
   const tts = (function () {
@@ -403,9 +427,10 @@
         const a = AJ();
         if (a.vozModo === 'mudo') return;
         const it = { text: String(text || ''), voice: (o && o.voice) || 'rounded' };
-        if (estado().vozReal) {
+        if (o && o.url) it.url = o.url;
+        else if (estado().vozReal) {
           try { it.url = await falaEleven(it.text, it.voice); }
-          catch (e) { if (!vozAviso) { vozAviso = true; W.dispatchEvent(new CustomEvent('orion:aviso', { detail: e.code === 'chave_voz' ? 'A chave da ElevenLabs foi recusada. Usando a voz do navegador.' : e.code === 'cota_voz' ? 'A cota da ElevenLabs acabou. Usando a voz do navegador.' : 'A voz realista falhou agora. Usando a voz do navegador.' })); } }
+          catch (e) { if (!vozAviso) { vozAviso = true; W.dispatchEvent(new CustomEvent('orion:aviso', { detail: (VOZ_MSG[e.code] || 'A voz realista falhou agora.') + ' Usando a voz do navegador.' })); } }
         }
         q.push(it); pump();
       },
@@ -494,7 +519,7 @@
   /* ---------- API pública da plataforma ---------- */
   const API = W.ORION_PLATFORM = {
     estado, ajustes: AJ, ready: srvReady,
-    salvar(patch) { const a = Object.assign(AJ(), patch); for (const k in a) if (a[k] === '' || a[k] == null) delete a[k]; LS.set('orion-ajustes', a); emit(); return a; },
+    salvar(patch) { if (patch && ('elevenKey' in patch || 'vozOrion' in patch || 'vozModo' in patch)) vozAviso = false; const a = Object.assign(AJ(), patch); for (const k in a) if (a[k] === '' || a[k] == null) delete a[k]; LS.set('orion-ajustes', a); emit(); return a; },
     async conectar(prov) { if (prov === 'microsoft') await msLogin(); else await googleLogin(); },
     async reconectar() { const c = conta(); if (!c) return; if (c.prov === 'microsoft') await msLogin(); else await googleLogin(); },
     async sair() {
@@ -506,7 +531,15 @@
     apagarTudo() { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith('orion') || k.startsWith('msal'))) ks.push(k); } ks.forEach(k => LS.del(k)); gTok = null; emit(); },
     mailName() { const c = conta(); return c && c.prov === 'microsoft' ? 'Outlook' : 'Gmail'; },
     async testarIA() { const r = await sample('Responda apenas: ok', { modelTier: 'quick', maxTokens: 10 }); return r.text; },
-    async testarVoz() { await tts.stop(); await tts.add('Olá. Eu sou o ORION. É assim que eu soo.', { voice: 'rounded' }); },
+    async testarVoz() {
+      await tts.stop(); vozAviso = false;
+      const t = 'Olá. Eu sou o ORION. É assim que eu soo.';
+      if (AJ().vozModo === 'mudo') return 'mudo';
+      if (estado().vozReal) { const url = await falaEleven(t, 'rounded'); await tts.add(t, { voice: 'rounded', url }); return 'realista'; }
+      await tts.add(t, { voice: 'rounded' }); return 'navegador';
+    },
+    vozId, vozMsg: VOZ_MSG,
+    vozesProntas: [['nPczCjzI2devNBz1zQrb', 'Grave'], ['JBFqnCBsd6RMkjVDRZzb', 'Narrador'], ['onwK4e9ZLuTAKqWW03F9', 'Sério'], ['TX3LPaxmHKxFdv7VOQHJ', 'Jovem']],
     dados,
   };
   /* renova o acesso do Google aproveitando um toque da pessoa (o navegador só abre a janela num toque) */

@@ -15,7 +15,7 @@
   const dlg = document.createElement('dialog');
   dlg.id = 'conexoes'; dlg.className = 'cx'; dlg.setAttribute('aria-labelledby', 'cxTitle');
   document.body.appendChild(dlg);
-  let apagar = false, teste = '';
+  let apagar = false, teste = '', testeVoz = '';
 
   function render() {
     const e = P.estado(), a = P.ajustes();
@@ -41,9 +41,11 @@
     const modo = a.vozModo || 'realista';
     const voz = '<div class="seg" role="group" aria-label="Tipo de voz">' + [['realista', 'Realista'], ['navegador', 'Do navegador'], ['mudo', 'Sem voz']].map(([k, t]) => '<button type="button" data-voz="' + k + '" aria-pressed="' + (modo === k) + '">' + t + '</button>').join('') + '</div>' +
       (modo === 'realista' ? '<label>Chave da ElevenLabs <span>(voz humana de verdade)</span><input type="password" data-k="elevenKey" value="' + esc(a.elevenKey || '') + '" placeholder="' + (e.vozReal && !a.elevenKey ? 'Liberada por quem publicou' : 'sk_…') + '" autocomplete="off" spellcheck="false"></label>' +
-        '<label>Voz do ORION <span>(ID de uma voz da biblioteca, opcional)</span><input data-k="vozOrion" value="' + esc(a.vozOrion || '') + '" placeholder="Padrão: voz masculina grave" autocomplete="off" spellcheck="false"></label>' +
+        '<div class="cxvozes"><b>Voz do ORION</b><div class="seg" role="group" aria-label="Vozes prontas">' + P.vozesProntas.map(([id, t]) => '<button type="button" data-vozid="' + id + '" aria-pressed="' + ((P.vozId(a.vozOrion) || P.vozesProntas[0][0]) === id) + '">' + t + '</button>').join('') + '</div></div>' +
+        '<label>Ou cole o link de uma voz da ElevenLabs <span>(vozes da Biblioteca pedem plano pago)</span><input data-k="vozOrion" value="' + esc(P.vozesProntas.some(v => v[0] === P.vozId(a.vozOrion)) ? '' : (a.vozOrion || '')) + '" placeholder="https://elevenlabs.io/voices/…" autocomplete="off" spellcheck="false"></label>' +
+        (a.vozOrion && !P.vozId(a.vozOrion) ? '<p class="cxnote bad">Não achei o ID da voz nesse texto. Cole o link da página da voz.</p>' : a.vozOrion && !P.vozesProntas.some(v => v[0] === P.vozId(a.vozOrion)) ? '<p class="cxnote">Voz escolhida: ' + esc(P.vozId(a.vozOrion)) + '</p>' : '') +
         (!e.vozReal ? '<p class="cxnote">Sem chave, o ORION usa a melhor voz em português do seu navegador. No Edge, as vozes “Natural” soam bem mais humanas.</p>' : '') : '') +
-      '<div class="cxline"><button type="button" class="btn" data-act="ouvir">Ouvir um teste</button><a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener">Escolher vozes ↗</a></div>' +
+      '<div class="cxline"><button type="button" class="btn" data-act="ouvir">Ouvir um teste</button><a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener">Escolher vozes ↗</a></div>' + (testeVoz ? '<p class="cxnote" role="status">' + esc(testeVoz) + '</p>' : '') +
       '<div class="cxrow"><span class="cxdot ' + (e.mic ? 'ok' : '') + '"></span><p>' + (e.mic ? 'Microfone pronto: toque no centro da tela e fale.' : 'Este navegador não reconhece fala. Use o Chrome ou o Edge para falar com o ORION.') + '</p></div>';
     const app = instalar ? '<button type="button" class="btn y" data-act="instalar">Instalar o ORION neste computador</button>' : '<p class="cxnote">Para virar aplicativo: no Chrome ou no Edge, abra o menu ⋮ e escolha “Instalar ORION”. No celular, “Adicionar à tela inicial”.</p>';
     dlg.innerHTML = '<form method="dialog" class="cxf"><header><span class="dotlogo"></span><div><h2 id="cxTitle">Conexões</h2><p>Tudo fica só neste navegador. O ORION lê seus e-mails e sua agenda para te ajudar e prepara rascunhos; nada é enviado sem você.</p></div><button class="x" value="x" aria-label="Fechar">×</button></header>' +
@@ -58,24 +60,28 @@
   dlg.addEventListener('input', ev => {
     const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
     clearTimeout(saveT); const v = ev.target.value.trim();
-    saveT = setTimeout(() => { P.salvar({ [k]: v }); if (k === 'googleClientId' || k === 'microsoftClientId') render(); }, 450);
+    saveT = setTimeout(() => { P.salvar({ [k]: v }); if (k === 'vozOrion' || k === 'elevenKey') testeVoz = ''; if (k === 'claudeKey') teste = ''; if (k === 'googleClientId' || k === 'microsoftClientId') render(); }, 450);
   });
   dlg.addEventListener('click', async ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.con) { ev.preventDefault(); b.disabled = true; try { await P.conectar(b.dataset.con); toast('Conta conectada. A Lia já pode ler sua caixa.'); } catch (e) { toast(erro(e)); } render(); return; }
     if (b.dataset.nivel != null) { ev.preventDefault(); P.salvar({ nivel: b.dataset.nivel }); render(); return; }
-    if (b.dataset.voz) { ev.preventDefault(); P.salvar({ vozModo: b.dataset.voz }); render(); return; }
+    if (b.dataset.voz) { ev.preventDefault(); P.salvar({ vozModo: b.dataset.voz }); testeVoz = ''; render(); return; }
+    if (b.dataset.vozid) { ev.preventDefault(); P.salvar({ vozOrion: b.dataset.vozid === P.vozesProntas[0][0] ? '' : b.dataset.vozid }); testeVoz = ''; render(); try { await P.testarVoz(); } catch (e) { testeVoz = erro(e); render(); } return; }
     const act = b.dataset.act; if (!act) return;
     ev.preventDefault();
     if (act === 'reconectar') { try { await P.reconectar(); toast('Reconectado.'); } catch (e) { toast(erro(e)); } render(); }
     if (act === 'sair') { await P.sair(); toast('Conta desconectada deste navegador.'); render(); }
     if (act === 'testar-ia') { teste = 'Testando…'; render(); try { await P.testarIA(); teste = 'Funcionando. O ORION já pensa com o Claude.'; } catch (e) { teste = erro(e); } render(); }
-    if (act === 'ouvir') { try { await P.testarVoz(); } catch (e) { toast(erro(e)); } }
+    if (act === 'ouvir') { testeVoz = 'Gerando a voz…'; render(); try { const m = await P.testarVoz(); testeVoz = m === 'realista' ? 'Voz realista funcionando.' : m === 'mudo' ? 'A voz está desligada.' : 'Tocando a voz do navegador.'; } catch (e) { testeVoz = erro(e); } render(); }
     if (act === 'instalar' && instalar) { instalar.prompt(); try { await instalar.userChoice; } catch (e) { /* ok */ } instalar = null; render(); }
     if (act === 'apagar') { if (!apagar) { apagar = true; render(); setTimeout(() => { apagar = false; if (dlg.open) render(); }, 5000); return; } P.apagarTudo(); apagar = false; toast('Tudo apagado deste navegador.'); setTimeout(() => location.reload(), 900); }
   });
   function erro(e) {
     const c = e && e.code;
+    if (c === 'chave_cortada') return 'Essa chave está incompleta: tem ' + (e.n || 0) + ' caracteres, e uma chave inteira tem mais de 100 e começa com sk-ant-. A Anthropic só mostra a chave inteira uma vez, na hora em que ela é criada. Clique em Criar chave, gere uma nova e copie na hora.';
+    if (P.vozMsg[c]) return P.vozMsg[c];
+    if (c === 'erro_voz') return 'A voz realista falhou' + (e.message ? ': ' + e.message : '.');
     return ({ sem_client_google: 'O login do Google ainda não foi configurado neste site.', sem_client_ms: 'O login da Microsoft ainda não foi configurado neste site.', popup_bloqueado: 'O navegador bloqueou a janela de login. Libere pop-ups para este site e tente de novo.', dismissed: 'A janela de login foi fechada antes de terminar.', negado: 'O acesso não foi autorizado. Tente de novo e aceite as permissões pedidas.', chave_invalida: 'A chave da Anthropic foi recusada. Confira se copiou inteira.', codigo_invalido: 'O código de acesso não confere.', sem_chave: 'Falta a chave da Anthropic.', rate_limited: 'Limite de uso atingido agora. Tente em instantes.', rede: 'Sem conexão com a internet agora.', ocupado: 'O Claude está sobrecarregado agora. Tente em instantes.' }[c]) || ('Não deu certo' + (e && e.message ? ': ' + e.message : '.'));
   }
   function toast(t) { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3600); }
