@@ -39,6 +39,7 @@ async function openskyToken() {
 }
 export default async (req) => {
   const p = new URL(req.url).searchParams;
+  if (p.get('f') === 'avioes') return fetch(new URL('/api/avioes', req.url));
   const F = FONTES[p.get('f')];
   if (!F) return new Response('Fonte desconhecida.', { status: 404 });
   const url = F.url(p);
