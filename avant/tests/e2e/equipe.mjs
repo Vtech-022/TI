@@ -87,7 +87,7 @@ try {
   await v.locator('.modal select').filter({ has: v.locator('option:has-text("Eu mesmo(a)")') }).selectOption({ label: "Ana Souza" });
   await v.locator('.modal select').filter({ has: v.locator('option:has-text("Toda a equipe")') }).selectOption("equipe");
   const hoje = new Date().toISOString().slice(0, 10);
-  await v.locator('.modal input[type="date"]').fill(hoje);
+  await v.locator('.modal input[type="date"]').first().fill(hoje);
   await v.locator('.modal button:has-text("Criar tarefa")').click();
   await v.waitForSelector("h1:has-text('Tarefas da equipe')");
   await v.waitForTimeout(800);
@@ -121,7 +121,7 @@ try {
   // criar tarefa direto do calendário
   await v.locator('.avc2-side button:has-text("+ Adicionar")').click();
   await v.waitForSelector(".modal");
-  check("calendário: nova tarefa já vem com a data do dia selecionado", (await v.locator('.modal input[type="date"]').inputValue()) === hoje);
+  check("calendário: nova tarefa já vem com a data do dia selecionado", (await v.locator('.modal input[type="date"]').first().inputValue()) === hoje);
   await v.locator('.modal input[data-autofocus]').fill("Reunião de alinhamento");
   await v.locator('.modal button:has-text("Criar tarefa")').click();
   await v.waitForTimeout(1500);
