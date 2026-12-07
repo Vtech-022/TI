@@ -5,7 +5,7 @@ import { startServer } from "../local-server.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const OUT = process.argv[2];
-const TEMAS = (process.argv[3] || "Padrão Zênite,Coral,Elétrico,Monocromático,Ouro").split(",");
+const TEMAS = (process.argv[3] || "Padrão Ritmo,Coral,Elétrico,Monocromático,Ouro").split(",");
 const MODOS = (process.argv[4] || "Claro,Escuro").split(",");
 const PAGS = (process.argv[5] || "Home,Atividades da equipe,Calendário da equipe,Minhas tarefas").split(",");
 const WALL = process.env.WALL || "";

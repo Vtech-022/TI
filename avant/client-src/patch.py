@@ -591,6 +591,9 @@ s = s.replace("Central de Acompanhamento do Trabalho", "Rotina da equipe")
 # Menu da conta: "Importar do sistema antigo" (igual a importar favoritos de outro navegador)
 sub("children:[(0,q.jsx)(Ns,{\"aria-hidden\":!0}),` Personalizar`]}),", "children:[(0,q.jsx)(Ns,{\"aria-hidden\":!0}),` Personalizar`]}),(0,q.jsxs)(`button`,{role:`menuitem`,onClick:()=>(r(!1),window.dispatchEvent(new Event(`av:import`))),children:[(0,q.jsx)(AvIcon,{n:`file`,s:16}),` Importar do sistema antigo`]}),")
 sub("(0,q.jsx)(AvLightbox,{}),", "(0,q.jsx)(AvLightbox,{}),(0,q.jsx)(AvImportOld,{}),")
+# ---- Home no novo formato: saudação limpa, 4 cartões de resumo ----
+sub("(0,q.jsxs)(`section`,{className:`day-hero`,children:[(0,q.jsxs)(`div`,{className:`dh-text`,children:[(0,q.jsxs)(`span`,{className:`dh-date`,children:[(0,q.jsx)(pc,{\"aria-hidden\":!0}),` `,sa(c).replace(/^./,e=>e.toUpperCase())]}),(0,q.jsxs)(`h1`,{children:[r?Pu(r.now,r.tz):`Olá`,`, `,Ki().split(` `)[0]]}),(0,q.jsx)(`p`,{children:y}),]}),(0,q.jsx)(Fu,{done:u.doneToday.length,total:m})]})", "(0,q.jsx)(AvHero,{hi:(r?Pu(r.now,r.tz):`Olá`)+`, `+Ki().split(` `)[0]+`!`,sub:y,date:sa(c),done:u.doneToday.length,total:m,ring:(0,q.jsx)(Fu,{done:u.doneToday.length,total:m})})")
+sub("(0,q.jsx)(AvNotifyAsk,{}),(0,q.jsxs)(`div`,{className:`day-grid`", "(0,q.jsx)(AvNotifyAsk,{}),(0,q.jsx)(AvStatRow,{lists:{done:u.doneToday.map(t=>t.title),todo:[...u.dueToday,...u.doing].filter((t,i,a)=>a.findIndex(z=>z.id===t.id)===i).map(t=>t.title),late:u.late.map(t=>t.title)},waiting:u.waiting}),(0,q.jsxs)(`div`,{className:`day-grid`")
 _bid = _hl.sha256(s.encode("utf8")).hexdigest()[:12]
 s = s.replace("<head>", '<head><meta name="av-build" content="' + _bid + '">', 1)
 OUT.parent.mkdir(parents=True, exist_ok=True)

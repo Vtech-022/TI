@@ -554,6 +554,53 @@ function __avCount(v){
   },[v]);
   return n;
 }
+/* ---- Ícones dos cabeçalhos dos campos ---- */
+function __avHdIco(k){
+  const P={
+    list:["M9 6h11","M9 12h11","M9 18h11","M4.5 6h.01","M4.5 12h.01","M4.5 18h.01"],
+    cal:["M7 3v3","M17 3v3","M4 8h16","M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z","M8 12h.01","M12 12h.01","M16 12h.01","M8 16h.01","M12 16h.01"],
+    save:["M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4z","M8 4v5h7V4","M8 20v-6h8v6"],
+    go:["M5 12h14","M13 6l6 6-6 6"],
+    day:["M7 3v3","M17 3v3","M4 8h16","M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z","M9 14l2 2 4-4"]
+  };
+  return(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:18,height:18,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:P[k].map((d,i)=>(0,q.jsx)("path",{d},i))});
+}
+
+/* ---- Saudação: mão, nome, data e anel do dia (sem imagem de fundo) ---- */
+function AvHero({hi,sub,date,done,total,ring}){
+  const d=String(date||"").replace(/^./,c=>c.toUpperCase());
+  const k=d.indexOf(",");const wd=k>0?d.slice(0,k+1):d,rest=k>0?d.slice(k+1).trim().replace(/^(\d)\s/,"0$1 "):"";
+  const pct=total?done/total:0;
+  const msg=!total?"livre por enquanto":pct>=1?"tudo concluído!":pct>=.5?"no caminho certo!":done?"seguindo em frente":"vamos começar?";
+  return(0,q.jsxs)("section",{className:"day-hero avhx",children:[
+    (0,q.jsx)("span",{className:"avhx-wave","aria-hidden":!0,children:"👋"}),
+    (0,q.jsxs)("div",{className:"dh-text",children:[(0,q.jsx)("h1",{children:hi}),(0,q.jsx)("p",{children:sub})]}),
+    (0,q.jsxs)("div",{className:"avhx-side",children:[
+      (0,q.jsxs)("div",{className:"avhx-date",children:[(0,q.jsx)("span",{className:"av-hico",children:__avHdIco("cal")}),(0,q.jsxs)("span",{children:[(0,q.jsx)("b",{children:wd}),(0,q.jsx)("small",{children:rest})]})]}),
+      (0,q.jsx)("i",{className:"avhx-sep","aria-hidden":!0}),
+      ring,
+      (0,q.jsxs)("span",{className:"avhx-msg",children:[(0,q.jsx)("b",{children:"Seu dia"}),(0,q.jsx)("small",{children:msg})]})]})]});
+}
+
+/* ---- Linha de resumo: 4 cartões clicáveis que levam para a área de origem ---- */
+function AvStatRow({lists,waiting}){
+  const L=lists||{done:[],todo:[],late:[]};
+  const nav=ir();
+  const I=d=>(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:22,height:22,fill:"none",stroke:"currentColor",strokeWidth:2.4,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:(0,q.jsx)("path",{d})});
+  const cats=[
+    {k:"done",label:"Concluídas hoje",n:L.done.length,c:"var(--accent)",ico:"M5 12.5l4.2 4.2L19 7",to:"/pendencias?status=concluida&include_closed=1",hint:"Ver tarefas concluídas"},
+    {k:"todo",label:"Pendentes hoje",n:L.todo.length,c:"#f59e0b",ico:"M12 7v5l3 2M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z",to:null,hint:"Ir para Meu dia"},
+    {k:"late",label:"Atrasadas",n:L.late.length,c:"#ef4444",ico:"M12 7.5v5.5M12 16.5h.01M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z",to:"/pendencias?due=atrasadas",hint:"Ver tarefas atrasadas"},
+    {k:"wait",label:"Aguardando terceiros",n:waiting||0,c:"#64748b",ico:"M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",to:"/terceiros",hint:"Ir para Aguardando Terceiros"}
+  ];
+  const open=c=>{if(c.to)return nav(c.to);const el=document.querySelector(".day-list-card");if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.remove("avd4-flash");void el.offsetWidth;el.classList.add("avd4-flash")}};
+  return(0,q.jsx)("ul",{className:"avsr","aria-label":"Resumo do dia",children:cats.map(c=>(0,q.jsxs)("li",{className:"avsr-card k-"+c.k,style:{"--c":c.c},role:"button",tabIndex:0,title:c.hint,"aria-label":c.label+": "+c.n+" — "+c.hint,onClick:()=>open(c),onKeyDown:e=>{(e.key==="Enter"||e.key===" ")&&(e.preventDefault(),open(c))},children:[
+    (0,q.jsx)("span",{className:"avsr-ic",children:I(c.ico)}),
+    (0,q.jsxs)("span",{className:"avsr-tx",children:[(0,q.jsx)("b",{children:c.n}),(0,q.jsx)("small",{children:c.label})]}),
+    (0,q.jsx)("span",{className:"avsr-go","aria-hidden":!0,children:__avHdIco("go")}),
+    (0,q.jsx)("svg",{className:"avsr-spark",viewBox:"0 0 200 60",preserveAspectRatio:"none","aria-hidden":!0,children:(0,q.jsx)("path",{d:"M0 52 C 30 52, 45 30, 70 36 S 110 58, 135 40 S 175 18, 200 8"})})]},c.k))});
+}
+
 function AvHomeDash({lists,waiting}){
   const L=lists||{done:[],todo:[],late:[]};
   const I=d=>(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:18,height:18,fill:"none",stroke:"currentColor",strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:(0,q.jsx)("path",{d})});
@@ -576,11 +623,8 @@ function AvHomeDash({lists,waiting}){
   return (0,q.jsxs)("section",{className:"avd4","aria-label":"Seu dia em números",children:[
     (0,q.jsxs)("header",{className:"avd4-hd",children:[(0,q.jsxs)("div",{children:[(0,q.jsx)("h2",{children:"Seu dia em números"}),(0,q.jsx)("p",{children:"Resumo das suas atividades de hoje"})]}),(0,q.jsx)("span",{className:"avd4-chip",children:"Hoje"})]}),
     (0,q.jsxs)("div",{className:"avd4-big",children:[(0,q.jsx)("b",{children:__avCount(L.done.length)}),(0,q.jsx)("span",{children:"/ "+totalDay}),(0,q.jsx)("em",{children:"concluídas · "+pct+"% do dia"})]}),
-    (0,q.jsx)("div",{className:"avd4-stack",role:"img","aria-label":cats.map(c=>c.n+" "+c.label.toLowerCase()).join(", "),onMouseLeave:()=>setHv(null),children:sum?cats.filter(c=>c.n>0).map(c=>(0,q.jsx)("i",{className:"avd4-seg"+(hv&&hv!==c.k?" dim":""),style:{flexGrow:go?c.n:0,background:c.c},title:c.label+": "+c.n,onMouseEnter:()=>setHv(c.k)},c.k)):(0,q.jsx)("i",{className:"avd4-empty"})}),
-    (0,q.jsx)("ul",{className:"avd4-grid",children:cats.map(c=>(0,q.jsxs)("li",{className:"avd4-card k-"+c.k+(hv===c.k?" on":""),style:{"--c":c.c},role:"button",tabIndex:0,"aria-label":c.label+": "+c.n+" — "+hint[c.k],onClick:()=>open(c.k),onKeyDown:e=>{(e.key==="Enter"||e.key===" ")&&(e.preventDefault(),open(c.k))},onMouseEnter:()=>setHv(c.k),onMouseLeave:()=>setHv(null),title:hint[c.k]+(c.tips.length?"\n\n"+c.label+":\n• "+c.tips.slice(0,8).join("\n• "):""),children:[
-      (0,q.jsx)("span",{className:"avd4-ic",children:I(c.ico)}),
-      (0,q.jsxs)("span",{className:"avd4-tx",children:[(0,q.jsx)("strong",{children:c.label}),(0,q.jsx)("small",{children:c.sub})]}),
-      (0,q.jsx)("b",{className:"avd4-n",children:c.n}),(0,q.jsx)("svg",{className:"avd4-go",viewBox:"0 0 24 24",width:16,height:16,"aria-hidden":!0,fill:"none",stroke:"currentColor",strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round",children:(0,q.jsx)("path",{d:"M9 6l6 6-6 6"})})]},c.k))})]});
+    (0,q.jsx)("div",{className:"avd4-stack",role:"img","aria-label":cats.map(c=>c.n+" "+c.label.toLowerCase()).join(", "),onMouseLeave:()=>setHv(null),children:sum?cats.filter(c=>c.n>0).map(c=>(0,q.jsx)("i",{className:"avd4-seg"+(hv&&hv!==c.k?" dim":""),style:{flexGrow:go?c.n:0,background:c.c},title:c.label+": "+c.n,onMouseEnter:()=>setHv(c.k)},c.k)):(0,q.jsx)("i",{className:"avd4-empty"})})
+  ]});
 }
 
 /* ---- Quem está online: faixa vertical centralizada; clicar abre a conversa ---- */

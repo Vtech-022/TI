@@ -1606,3 +1606,54 @@ html.av-ds:root:root .avd4-card:focus-visible{outline:2px solid var(--c);outline
 }
 @media (prefers-reduced-motion:reduce){.gx-orb,.gx-wave path,.gx-bar i{animation:none!important;stroke-dashoffset:0}}
 .gate.gx .gate-card .btn.primary{background-color:#2563eb!important}
+
+/* ===================== Home no novo formato (dez/2026) =====================
+   Saudação limpa · 4 cartões de resumo · "Seu dia em números" dentro de "Meu dia".
+   As cores continuam vindo do tema (accent/surface/line). */
+html.av-ds:root:root .day-hero.avhx{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:20px!important;padding:22px 28px!important;min-height:0}
+.avhx-wave{font-size:46px;line-height:1;filter:drop-shadow(0 6px 14px #0003);transform-origin:70% 80%;animation:avhxWave 2.6s ease-in-out 1}
+@keyframes avhxWave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.avhx-wave{animation:none}}
+html.av-ds:root:root .avhx h1{font-size:30px!important;font-weight:800;letter-spacing:-.02em;margin:0 0 4px!important}
+html.av-ds:root:root .avhx p{font-size:15px!important;margin:0!important}
+.avhx-side{display:flex;align-items:center;gap:20px}
+.avhx-date{display:flex;align-items:center;gap:12px}
+.avhx-date>span:last-child,.avhx-msg{display:flex;flex-direction:column;line-height:1.3}
+.avhx-date b,.avhx-msg b{font-size:15px;font-weight:700}
+.avhx-date small,.avhx-msg small{font-size:13px}
+.avhx-sep{width:1px;align-self:stretch;min-height:56px;background:currentColor;opacity:.22}
+html.av-ds:root:root .avhx .day-ring{width:76px;height:76px;flex:none}
+html.av-ds:root:root .avhx .day-ring small{display:none}
+html.av-ds:root:root .avhx .day-ring strong{font-size:18px}
+html.av-ds:root:root .avhx .av-hico{background:#ffffff22;color:inherit!important}
+@media (max-width:1100px){html.av-ds:root:root .day-hero.avhx{grid-template-columns:auto 1fr}.avhx-side{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}}
+@media (max-width:560px){.avhx-wave{font-size:34px}html.av-ds:root:root .avhx h1{font-size:23px!important}.avhx-sep{display:none}}
+
+/* Cartões de resumo */
+.avsr{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+html.av-ds:root:root .avsr-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;min-height:96px;padding:18px 20px;cursor:pointer;
+  background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--avradius,20px);
+  box-shadow:var(--shadow-1),0 10px 26px color-mix(in srgb,var(--text) 6%,transparent);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+html.av-ds[data-avant-theme=dark]:root:root .avsr-card{background:linear-gradient(180deg,#ffffff08,#ffffff00 45%),var(--surface);box-shadow:0 1px 0 #ffffff0d inset,0 14px 32px #00000066}
+html.av-ds:root:root .avsr-card:hover,html.av-ds:root:root .avsr-card:focus-visible{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 55%,var(--line));outline:none;box-shadow:0 16px 34px color-mix(in srgb,var(--c) 22%,transparent)}
+.avsr-ic{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 70%);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 38%,transparent),inset 0 1px 0 #ffffff55;position:relative;z-index:1}
+.avsr-tx{display:flex;flex-direction:column;min-width:0;position:relative;z-index:1}
+html.av-ds:root:root .avsr-tx b{font-size:30px;line-height:1.05;font-weight:800;color:var(--heading);font-variant-numeric:tabular-nums}
+html.av-ds:root:root .avsr-tx small{font-size:14px;color:var(--text-2,var(--text));opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avsr-go{margin-left:auto;align-self:flex-start;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:1;
+  color:var(--heading);background:color-mix(in srgb,var(--c) 22%,var(--surface-2,var(--surface)));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);transition:transform .18s ease}
+.avsr-card:hover .avsr-go{transform:translateX(3px)}
+.avsr-spark{position:absolute;right:0;bottom:0;width:62%;height:46%;pointer-events:none;opacity:.6}
+.avsr-spark path{fill:none;stroke:var(--c);stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px var(--c))}
+@media (max-width:1100px){.avsr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.avsr{grid-template-columns:1fr;gap:12px}}
+
+html.av-ds:root:root .avsr-tx small{white-space:normal;line-height:1.25}
+.avsr-spark{height:34%;width:58%;opacity:.5}
+html.av-ds:root:root .day-hero.avhx:after{display:none!important}
+html.av-ds:root:root .avhx .av-hico{background:#ffffff22;color:inherit!important}
+.av-hico{flex:none;width:36px;height:36px;border-radius:11px;display:inline-grid;place-items:center}
+/* cartões de resumo mais discretos */
+.avsr-ic{background:color-mix(in srgb,var(--c) 85%,var(--surface))!important;box-shadow:none!important;width:50px!important;height:50px!important}
+.avsr-spark{opacity:.35!important}
+.avsr-spark path{filter:none!important;stroke-width:2!important}
