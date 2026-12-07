@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta name="av-build" content="c3edfbf05118">
+<head><meta name="av-build" content="c3e7e55f408e">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237aa2f7%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%232563eb%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314317e%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2218%22%20fill%3D%22url%28%23b%29%22%2F%3E%3Cpath%20d%3D%22M4%2020C4%2010%2010%204%2020%204H44C54%204%2060%2010%2060%2020V24C46%2030%2018%2030%204%2024Z%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Cpath%20d%3D%22M12%2036H20L24.5%2026L31%2044L36.5%2031L40.5%2037L52%2023%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2223%22%20r%3D%223.6%22%20fill%3D%22%23f5b301%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%2F%3E%3C%2Fsvg%3E">
@@ -1671,6 +1671,16 @@ html.av-ds:root:root .avhx .av-hico{background:#ffffff22;color:inherit!important
 .avsr-ic{background:color-mix(in srgb,var(--c) 85%,var(--surface))!important;box-shadow:none!important;width:50px!important;height:50px!important}
 .avsr-spark{opacity:.35!important}
 .avsr-spark path{filter:none!important;stroke-width:2!important}
+/* versão sóbria (sem mão, sem brilho, sem linha ondulada) */
+html.av-ds:root:root .day-hero.avhx{grid-template-columns:1fr auto}
+@media (max-width:1100px){html.av-ds:root:root .day-hero.avhx{grid-template-columns:1fr}}
+html.av-ds:root:root .avsr-card{min-height:88px}
+html.av-ds:root:root .avsr-ic{width:44px!important;height:44px!important;border-radius:12px!important;background:color-mix(in srgb,var(--c) 14%,transparent)!important;color:var(--c)!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+html.av-ds:root:root .avsr-tx b{font-size:26px}
+html.av-ds:root:root .avsr-go{width:30px;height:30px;background:transparent;border:1px solid var(--line);color:var(--text-2,var(--text));opacity:.7}
+html.av-ds:root:root .avsr-card:hover .avsr-go{opacity:1;color:var(--heading)}
+html.av-ds:root:root .avsr-go svg{width:15px;height:15px}
+html.av-ds:root:root .avsr-card:hover,html.av-ds:root:root .avsr-card:focus-visible{box-shadow:var(--shadow-1),0 10px 24px color-mix(in srgb,var(--text) 8%,transparent)}
 
 </style>
 </head>
@@ -2875,7 +2885,6 @@ function AvHero({hi,sub,date,done,total,ring}){
   const pct=total?done/total:0;
   const msg=!total?"livre por enquanto":pct>=1?"tudo concluído!":pct>=.5?"no caminho certo!":done?"seguindo em frente":"vamos começar?";
   return(0,q.jsxs)("section",{className:"day-hero avhx",children:[
-    (0,q.jsx)("span",{className:"avhx-wave","aria-hidden":!0,children:"👋"}),
     (0,q.jsxs)("div",{className:"dh-text",children:[(0,q.jsx)("h1",{children:hi}),(0,q.jsx)("p",{children:sub})]}),
     (0,q.jsxs)("div",{className:"avhx-side",children:[
       (0,q.jsxs)("div",{className:"avhx-date",children:[(0,q.jsx)("span",{className:"av-hico",children:__avHdIco("cal")}),(0,q.jsxs)("span",{children:[(0,q.jsx)("b",{children:wd}),(0,q.jsx)("small",{children:rest})]})]}),
@@ -2888,7 +2897,7 @@ function AvHero({hi,sub,date,done,total,ring}){
 function AvStatRow({lists,waiting}){
   const L=lists||{done:[],todo:[],late:[]};
   const nav=ir();
-  const I=d=>(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:22,height:22,fill:"none",stroke:"currentColor",strokeWidth:2.4,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:(0,q.jsx)("path",{d})});
+  const I=d=>(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:(0,q.jsx)("path",{d})});
   const cats=[
     {k:"done",label:"Concluídas hoje",n:L.done.length,c:"var(--accent)",ico:"M5 12.5l4.2 4.2L19 7",to:"/pendencias?status=concluida&include_closed=1",hint:"Ver tarefas concluídas"},
     {k:"todo",label:"Pendentes hoje",n:L.todo.length,c:"#f59e0b",ico:"M12 7v5l3 2M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z",to:null,hint:"Ir para Meu dia"},
@@ -2900,7 +2909,7 @@ function AvStatRow({lists,waiting}){
     (0,q.jsx)("span",{className:"avsr-ic",children:I(c.ico)}),
     (0,q.jsxs)("span",{className:"avsr-tx",children:[(0,q.jsx)("b",{children:c.n}),(0,q.jsx)("small",{children:c.label})]}),
     (0,q.jsx)("span",{className:"avsr-go","aria-hidden":!0,children:__avHdIco("go")}),
-    (0,q.jsx)("svg",{className:"avsr-spark",viewBox:"0 0 200 60",preserveAspectRatio:"none","aria-hidden":!0,children:(0,q.jsx)("path",{d:"M0 52 C 30 52, 45 30, 70 36 S 110 58, 135 40 S 175 18, 200 8"})})]},c.k))});
+    null]},c.k))});
 }
 
 function AvHomeDash({lists,waiting}){

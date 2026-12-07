@@ -1657,3 +1657,13 @@ html.av-ds:root:root .avhx .av-hico{background:#ffffff22;color:inherit!important
 .avsr-ic{background:color-mix(in srgb,var(--c) 85%,var(--surface))!important;box-shadow:none!important;width:50px!important;height:50px!important}
 .avsr-spark{opacity:.35!important}
 .avsr-spark path{filter:none!important;stroke-width:2!important}
+/* versão sóbria (sem mão, sem brilho, sem linha ondulada) */
+html.av-ds:root:root .day-hero.avhx{grid-template-columns:1fr auto}
+@media (max-width:1100px){html.av-ds:root:root .day-hero.avhx{grid-template-columns:1fr}}
+html.av-ds:root:root .avsr-card{min-height:88px}
+html.av-ds:root:root .avsr-ic{width:44px!important;height:44px!important;border-radius:12px!important;background:color-mix(in srgb,var(--c) 14%,transparent)!important;color:var(--c)!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+html.av-ds:root:root .avsr-tx b{font-size:26px}
+html.av-ds:root:root .avsr-go{width:30px;height:30px;background:transparent;border:1px solid var(--line);color:var(--text-2,var(--text));opacity:.7}
+html.av-ds:root:root .avsr-card:hover .avsr-go{opacity:1;color:var(--heading)}
+html.av-ds:root:root .avsr-go svg{width:15px;height:15px}
+html.av-ds:root:root .avsr-card:hover,html.av-ds:root:root .avsr-card:focus-visible{box-shadow:var(--shadow-1),0 10px 24px color-mix(in srgb,var(--text) 8%,transparent)}

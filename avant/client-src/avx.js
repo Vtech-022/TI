@@ -573,7 +573,6 @@ function AvHero({hi,sub,date,done,total,ring}){
   const pct=total?done/total:0;
   const msg=!total?"livre por enquanto":pct>=1?"tudo concluído!":pct>=.5?"no caminho certo!":done?"seguindo em frente":"vamos começar?";
   return(0,q.jsxs)("section",{className:"day-hero avhx",children:[
-    (0,q.jsx)("span",{className:"avhx-wave","aria-hidden":!0,children:"👋"}),
     (0,q.jsxs)("div",{className:"dh-text",children:[(0,q.jsx)("h1",{children:hi}),(0,q.jsx)("p",{children:sub})]}),
     (0,q.jsxs)("div",{className:"avhx-side",children:[
       (0,q.jsxs)("div",{className:"avhx-date",children:[(0,q.jsx)("span",{className:"av-hico",children:__avHdIco("cal")}),(0,q.jsxs)("span",{children:[(0,q.jsx)("b",{children:wd}),(0,q.jsx)("small",{children:rest})]})]}),
@@ -586,7 +585,7 @@ function AvHero({hi,sub,date,done,total,ring}){
 function AvStatRow({lists,waiting}){
   const L=lists||{done:[],todo:[],late:[]};
   const nav=ir();
-  const I=d=>(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:22,height:22,fill:"none",stroke:"currentColor",strokeWidth:2.4,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:(0,q.jsx)("path",{d})});
+  const I=d=>(0,q.jsx)("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:(0,q.jsx)("path",{d})});
   const cats=[
     {k:"done",label:"Concluídas hoje",n:L.done.length,c:"var(--accent)",ico:"M5 12.5l4.2 4.2L19 7",to:"/pendencias?status=concluida&include_closed=1",hint:"Ver tarefas concluídas"},
     {k:"todo",label:"Pendentes hoje",n:L.todo.length,c:"#f59e0b",ico:"M12 7v5l3 2M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z",to:null,hint:"Ir para Meu dia"},
@@ -598,7 +597,7 @@ function AvStatRow({lists,waiting}){
     (0,q.jsx)("span",{className:"avsr-ic",children:I(c.ico)}),
     (0,q.jsxs)("span",{className:"avsr-tx",children:[(0,q.jsx)("b",{children:c.n}),(0,q.jsx)("small",{children:c.label})]}),
     (0,q.jsx)("span",{className:"avsr-go","aria-hidden":!0,children:__avHdIco("go")}),
-    (0,q.jsx)("svg",{className:"avsr-spark",viewBox:"0 0 200 60",preserveAspectRatio:"none","aria-hidden":!0,children:(0,q.jsx)("path",{d:"M0 52 C 30 52, 45 30, 70 36 S 110 58, 135 40 S 175 18, 200 8"})})]},c.k))});
+    null]},c.k))});
 }
 
 function AvHomeDash({lists,waiting}){
