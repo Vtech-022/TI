@@ -338,3 +338,22 @@ test("importar do sistema antigo (como importar favoritos): entra com o login an
   assert.equal(j2.shared.added, 0);
   assert.equal(j2.mine.status, "ja_tem_dados");
 });
+
+test("evento de vários dias e cor do evento ficam salvos na tarefa e a equipe toda vê", async () => {
+  const { ana, beto } = await team();
+  const r = await ana.c.post("/shared-tasks", { title: "Folga fim de ano", visibility: "equipe", due_date: "2026-12-28", end_date: "2027-01-02", color: "#E11D48" });
+  assert.equal(r.status, 201);
+  const t = await body(r);
+  assert.equal(t.end_date, "2027-01-02");
+  assert.equal(t.color, "#e11d48");
+  const seen = (await body(await beto.c.get("/shared-tasks"))).tasks.find((x) => x.id === t.id);
+  assert.equal(seen.end_date, "2027-01-02");
+  assert.equal(seen.color, "#e11d48");
+  // dono troca a cor; data final antes do início é recusada; sem data de início também
+  assert.equal((await body(await ana.c.patch(`/shared-tasks/${t.id}`, { color: "#18794e" }))).color, "#18794e");
+  assert.equal((await ana.c.patch(`/shared-tasks/${t.id}`, { end_date: "2026-12-01" })).status, 400);
+  assert.equal((await ana.c.post("/shared-tasks", { title: "Sem início", end_date: "2026-12-05" })).status, 400);
+  assert.equal((await ana.c.patch(`/shared-tasks/${t.id}`, { color: "vermelho" })).status, 400);
+  // fim igual ao início vira evento de um dia
+  assert.equal((await body(await ana.c.patch(`/shared-tasks/${t.id}`, { end_date: "2026-12-28" }))).end_date, null);
+});

@@ -13,8 +13,7 @@ import {
 } from "./security.mjs";
 import { mergeCards } from "./team-merge.mjs";
 import {
-  cleanTaskInput, canSee, canManage, assigneeCanApply, TASK_LIMITS,
-} from "./shared-tasks.mjs";
+  cleanTaskInput, canSee, canManage, assigneeCanApply, TASK_LIMITS, checkSpan } from "./shared-tasks.mjs";
 
 export const LIMITS = {
   json: 2 * 1024 * 1024, // corpo JSON
@@ -476,6 +475,8 @@ async function handleCreateTask(request, ctx) {
     impact: input.impact ?? null,
     due_date: input.due_date ?? null,
     due_time: input.due_time ?? null,
+    end_date: null,
+    color: input.color ?? null,
     note: input.note ?? "",
     origin: input.origin ?? "tarefa",
     subtasks: input.subtasks ?? [],
@@ -487,6 +488,7 @@ async function handleCreateTask(request, ctx) {
     done_at: null,
     done_by: null,
   };
+  try { task.end_date = checkSpan(task.due_date, input.end_date ?? null); } catch (e) { throw new ApiError(400, "periodo", e.message); }
   if (task.status === "concluida") { task.done_at = nowIso; task.done_by = user.name; }
   await updateJSON(ctx.store, TASKS_KEY, (doc) => {
     doc ??= emptyTasks();
@@ -517,6 +519,9 @@ async function handleUpdateTask(request, ctx, id) {
       }
     }
     const next = { ...task, ...patch, ...(who ?? {}), updated_at: nowIso };
+    if (patch.end_date !== undefined || patch.due_date !== undefined) {
+      try { next.end_date = checkSpan(next.due_date, next.end_date ?? null); } catch (e) { throw new ApiError(400, "periodo", e.message); }
+    }
     if (patch.status && patch.status !== task.status) {
       next.done_at = patch.status === "concluida" ? nowIso : null;
       next.done_by = patch.status === "concluida" ? user.name : null;

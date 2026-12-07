@@ -1735,3 +1735,12 @@ html.av-ds:root:root .avc2-head{align-items:center!important}
 .avc2-evbtn:hover{border-color:var(--line-strong,var(--line))}
 .avc2-evbtn i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #0003}
 .avc2-evbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+/* eventos de vários dias: a etiqueta atravessa as células do período */
+html.av-ds:root:root .avc2-chip.span-ini{border-radius:5px 0 0 5px!important;margin-right:-9px;width:calc(100% + 9px)}
+html.av-ds:root:root .avc2-chip.span-meio{border-radius:0!important;margin:0 -9px;width:calc(100% + 18px);padding-left:15px!important}
+html.av-ds:root:root .avc2-chip.span-fim{border-radius:0 5px 5px 0!important;margin-left:-9px;width:calc(100% + 9px);padding-left:15px!important}
+html.av-ds:root:root .avc2-cell{overflow:visible}
+html.av-ds:root:root .avc2-cell:nth-child(7n+1) .avc2-chip:is(.span-meio,.span-fim){margin-left:0;width:calc(100% + 9px)}
+html.av-ds:root:root .avc2-cell:nth-child(7n) .avc2-chip:is(.span-meio,.span-ini){margin-right:0}
+html.av-ds:root:root .avc2-cell:nth-child(7n) .avc2-chip.span-meio{width:calc(100% + 9px)}
+.avc2-period{font-size:12px;opacity:.8}

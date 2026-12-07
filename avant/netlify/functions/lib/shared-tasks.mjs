@@ -10,6 +10,9 @@ export const TASK_LIMITS = { tasks: 4000, subtasks: 40, title: 200, text: 2000 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const HEX = /^#[0-9a-fA-F]{6}$/;
+/** Eventos de vários dias: no máximo um ano de duração. */
+export const MAX_SPAN_DAYS = 366;
 
 const str = (v, max) => String(v ?? "").trim().slice(0, max);
 
@@ -57,6 +60,11 @@ export function cleanTaskInput(input, { partial = false } = {}) {
     if (input.due_time && !TIME.test(input.due_time)) fail("Horário inválido.");
     out.due_time = input.due_time || null;
   }
+  if (has("end_date")) out.end_date = validDate(input.end_date);
+  if (has("color")) {
+    if (input.color && !HEX.test(input.color)) fail("Cor inválida.");
+    out.color = input.color ? String(input.color).toLowerCase() : null;
+  }
   if (has("assignee")) out.assignee = input.assignee ? String(input.assignee) : null;
   if (has("note")) out.note = str(input.note, TASK_LIMITS.text);
   if (has("origin")) out.origin = input.origin === "espera" ? "espera" : "tarefa";
@@ -80,7 +88,7 @@ export function canSee(task, user) {
 export const canManage = (task, user) => task.owner === user.id || user.role === "admin";
 
 /** O responsável (que não é o dono) só mexe no andamento: situação, subtarefas marcadas e observação. */
-export const ASSIGNEE_FIELDS = ["status", "subtasks", "note"];
+export const ASSIGNEE_FIELDS = ["status", "subtasks", "note", "color"];
 
 export function assigneeCanApply(task, patch) {
   const keys = Object.keys(patch);
@@ -92,4 +100,14 @@ export function assigneeCanApply(task, patch) {
     if (a !== b) return false;
   }
   return true;
+}
+
+/** Confere o período (prazo → até). Devolve a data final válida ou null (evento de um dia). */
+export function checkSpan(due, end) {
+  if (!end) return null;
+  if (!due) fail("Para um evento de vários dias, escolha também a data de início.");
+  if (end < due) fail("A data final não pode ser antes da data de início.");
+  const days = (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${due}T00:00:00Z`)) / 86400000;
+  if (days > MAX_SPAN_DAYS) fail("O período pode ter no máximo um ano.");
+  return end === due ? null : end;
 }

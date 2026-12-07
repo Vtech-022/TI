@@ -184,15 +184,15 @@ function AvTaskCard({t,me,isAdmin,dir,onChanged,onEdit}){
 /* ---- Criar / editar tarefa da equipe ---- */
 function AvTaskModal({open,task,onClose,onSaved,defaults}){
   const dir=useAvDir(),{toast,fail}=Ea();
-  const blank={title:"",description:"",assignee:"",visibility:"equipe",kind:"fazer",due_date:"",due_time:"",impact:"",subtasks:[]};
+  const blank={title:"",description:"",assignee:"",visibility:"equipe",kind:"fazer",due_date:"",due_time:"",end_date:"",color:"",impact:"",subtasks:[]};
   const[d,setD]=x.useState(blank),[sub,setSub]=x.useState(""),[busy,setBusy]=x.useState(!1);
-  x.useEffect(()=>{if(open){setD(task?{title:task.title,description:task.description||"",assignee:task.assignee||"",visibility:task.visibility,kind:task.kind,due_date:task.due_date||"",due_time:task.due_time||"",impact:task.impact||"",subtasks:(task.subtasks||[]).map(s=>({...s}))}:{...blank,...(defaults||{})});setSub("")}},[open,task,defaults]);
+  x.useEffect(()=>{if(open){setD(task?{title:task.title,description:task.description||"",assignee:task.assignee||"",visibility:task.visibility,kind:task.kind,due_date:task.due_date||"",due_time:task.due_time||"",end_date:task.end_date||"",color:task.color||"",impact:task.impact||"",subtasks:(task.subtasks||[]).map(s=>({...s}))}:{...blank,...(defaults||{})});setSub("")}},[open,task,defaults]);
   const set=k=>e=>setD({...d,[k]:e.target.value});
   const addSub=()=>{const t=sub.trim();if(!t)return;setD({...d,subtasks:[...d.subtasks,{id:"s"+Date.now().toString(36)+d.subtasks.length,title:t,done:!1}]});setSub("")};
   const save=async()=>{
     setBusy(!0);
     try{
-      const body={...d,assignee:d.assignee||null,due_date:d.due_date||null,due_time:d.due_date&&d.due_time?d.due_time:null,impact:d.impact||null};
+      const body={...d,assignee:d.assignee||null,due_date:d.due_date||null,due_time:d.due_date&&d.due_time?d.due_time:null,end_date:d.due_date&&d.end_date?d.end_date:null,color:d.color||null,impact:d.impact||null};
       if(task)await __avJson("/shared-tasks/"+task.id,{method:"PATCH",body});else await __avJson("/shared-tasks",{method:"POST",body});
       toast(task?"Tarefa atualizada.":"Tarefa criada.");onSaved();onClose();
     }catch(e){fail(e)}finally{setBusy(!1)}
@@ -206,8 +206,10 @@ function AvTaskModal({open,task,onClose,onSaved,defaults}){
       (0,q.jsx)(gl,{label:"Quem pode ver",children:(0,q.jsxs)("select",{className:"select",value:d.visibility,onChange:set("visibility"),children:[(0,q.jsx)("option",{value:"equipe",children:"Toda a equipe"}),(0,q.jsx)("option",{value:"individual",children:"Só eu e quem recebe"})]})}),
       (0,q.jsx)(gl,{label:"A pessoa deve",children:(0,q.jsxs)("select",{className:"select",value:d.kind,onChange:set("kind"),children:[(0,q.jsx)("option",{value:"fazer",children:"Fazer"}),(0,q.jsx)("option",{value:"validar",children:"Validar / aprovar"})]})}),
       (0,q.jsx)(gl,{label:"Impacto",hint:__avImpactHelp,children:(0,q.jsxs)("select",{className:"select",value:d.impact,onChange:set("impact"),children:[(0,q.jsx)("option",{value:"",children:"Não informado"}),(0,q.jsx)("option",{value:"alto",children:"Alto"}),(0,q.jsx)("option",{value:"medio",children:"Médio"}),(0,q.jsx)("option",{value:"baixo",children:"Baixo"})]})}),
-      (0,q.jsx)(gl,{label:"Prazo",children:(0,q.jsx)("input",{className:"input",type:"date",value:d.due_date,onChange:set("due_date")})}),
+      (0,q.jsx)(gl,{label:"Data (ou início)",children:(0,q.jsx)("input",{className:"input",type:"date",value:d.due_date,onChange:set("due_date")})}),
+      (0,q.jsx)(gl,{label:"Até (vários dias, opcional)",hint:"Preencha para o evento ocupar todos os dias do período no calendário.",children:(0,q.jsx)("input",{className:"input",type:"date",value:d.end_date,min:d.due_date||void 0,onChange:set("end_date"),disabled:!d.due_date})}),
       (0,q.jsx)(gl,{label:"Horário (opcional)",children:(0,q.jsx)("input",{className:"input",type:"time",value:d.due_time,onChange:set("due_time"),disabled:!d.due_date})}),
+      (0,q.jsx)(gl,{label:"Cor no calendário",hint:"A equipe toda vê esta cor.",children:(0,q.jsxs)("div",{className:"btn-row",style:{alignItems:"center"},children:[(0,q.jsxs)("label",{className:"avc2-evbtn",children:[(0,q.jsx)("i",{style:{background:d.color||"var(--line-strong,#999)"}}),d.color?"Cor escolhida":"Escolher cor",(0,q.jsx)("input",{type:"color","aria-label":"Cor no calendário",value:d.color||"#2f64c4",onChange:set("color")})]}),d.color&&(0,q.jsx)("button",{type:"button",className:"avc2-evreset",onClick:()=>setD({...d,color:""}),children:"Padrão"})]})}),
       (0,q.jsx)(gl,{label:"Descrição (opcional)",full:!0,children:(0,q.jsx)("textarea",{className:"textarea",rows:2,value:d.description,onChange:set("description"),maxLength:2000})}),
       (0,q.jsxs)("div",{className:"field full",children:[(0,q.jsx)("span",{children:"Subtarefas"}),
         d.subtasks.length>0&&(0,q.jsx)("ul",{className:"avt-subs edit",children:d.subtasks.map(s=>(0,q.jsxs)("li",{children:[(0,q.jsx)("span",{children:s.title}),(0,q.jsx)("button",{type:"button",className:"avp-x","aria-label":"Remover subtarefa",onClick:()=>setD({...d,subtasks:d.subtasks.filter(z=>z.id!==s.id)}),children:"×"})]},s.id))}),
@@ -257,6 +259,8 @@ function AvMine(){
     (0,q.jsx)("ul",{className:"avt-mini",children:mine.slice(0,5).map(t=>(0,q.jsxs)("li",{onClick:()=>nav("/tarefas-equipe"),children:[(0,q.jsx)("strong",{children:t.title}),(0,q.jsxs)("span",{className:"small muted",children:[" · de "+t.owner_name,t.due_date?" · prazo "+na(t.due_date):""," ",t.due_date&&t.due_date<today?"(atrasada)":""]})]},t.id))})});
 }
 
+/* adia a gravação enquanto a pessoa arrasta no seletor de cor */
+const __avDeb={};function __avDebounce(k,f,ms){clearTimeout(__avDeb[k]);if(!ms)return f();__avDeb[k]=setTimeout(f,ms)}
 /* ---- Página: Calendário da equipe ---- */
 const __avMonths=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const __avDows=["dom","seg","ter","qua","qui","sex","sáb"];
@@ -278,14 +282,16 @@ function AvCalendar(){
     if(!t.due_date)continue;
     const pid=t.assignee||t.owner;
     if(who&&pid!==who)continue;
-    items.push({key:"s"+t.id,title:t.title,date:t.due_date,time:t.due_time,done:t.status==="concluida",status:t.status,who:pid,whoName:t.assignee_name||t.owner_name||"Sem responsável",color:__avColor(pid),kind:"shared",validar:t.kind==="validar",subs:t.subtasks||[]});
+    const base={key:"s"+t.id,id:t.id,title:t.title,date:t.due_date,end:t.end_date||null,time:t.due_time,done:t.status==="concluida",status:t.status,who:pid,whoName:t.assignee_name||t.owner_name||"Sem responsável",color:t.color||__avColor(pid),own:!!t.color,kind:"shared",validar:t.kind==="validar",subs:t.subtasks||[]};
+    if(!base.end){items.push(base);continue}
+    for(let dt=new Date(t.due_date+"T12:00:00Z"),n=0;n<367;n++,dt.setUTCDate(dt.getUTCDate()+1)){const k=dt.toISOString().slice(0,10);if(k>base.end)break;items.push({...base,key:base.key+"@"+k,date:k,span:k===t.due_date?"ini":k===base.end?"fim":"meio"})}
   }
   if(!who||who===me)for(const t of mine.data||[]){
     if(!t.due_date||t.status==="cancelada")continue;
     items.push({key:"l"+t.id,title:t.title,date:t.due_date,time:t.due_time,done:t.status==="concluida",status:t.status,who:me,whoName:myName,color:t.project_name?zc(t.project_name):"#2f64c4",project:t.project_name,kind:"local",localId:t.id,subs:[]});
   }
-  const{prefs:avP,setPrefs:avSP}=Ea();const evc=avP.eventColors||{};for(const it of items)if(evc[it.key])it.color=evc[it.key];
-  const setEvColor=(k,c)=>{const n={...evc};if(c)n[k]=c;else delete n[k];avSP({eventColors:n})};
+  const{prefs:avP,setPrefs:avSP}=Ea();const evc=avP.eventColors||{};for(const it of items)if(it.kind==="local"&&evc[it.key])it.color=evc[it.key];
+  const{fail:avFail}=Ea();const setEvColor=async(it,c)=>{if(it.kind==="shared"){try{await __avJson("/shared-tasks/"+it.id,{method:"PATCH",body:{color:c||null}});await reload()}catch(e){avFail(e)}return}const n={...evc};if(c)n[it.key]=c;else delete n[it.key];avSP({eventColors:n})};
   const byDay=new Map();
   for(const it of items)byDay.set(it.date,[...(byDay.get(it.date)||[]),it]);
   for(const l of byDay.values())l.sort((a,b)=>(a.done-b.done)||String(a.time||"99").localeCompare(String(b.time||"99")));
@@ -316,7 +322,7 @@ function AvCalendar(){
             const k=iso(d),list=byDay.get(k)||[],dow=(startDow+d-1)%7;
             return(0,q.jsxs)("button",{type:"button",className:"avc2-cell"+(k===todayS?" today":"")+(k===sel?" sel":"")+(dow===0||dow===6?" wknd":"")+(list.length?" has":""),onClick:()=>setSel(k),onDoubleClick:()=>{setSel(k);setAddOpen(!0)},"aria-label":d+" de "+__avMonths[m-1]+", "+list.length+" tarefa(s)",children:[
               (0,q.jsx)("span",{className:"avc2-n",children:d}),
-              (0,q.jsxs)("span",{className:"avc2-chips",children:[list.slice(0,3).map(it=>(0,q.jsx)("span",{className:"avc2-chip"+(it.done?" done":""),style:{background:__avTint(it.color,.16),borderLeftColor:it.color,"--evc":it.color},title:it.title+" · "+it.whoName,children:(it.time?it.time+" ":"")+it.title},it.key)),list.length>3&&(0,q.jsx)("em",{className:"avc2-more",children:"+"+(list.length-3)+" mais"})]}),
+              (0,q.jsxs)("span",{className:"avc2-chips",children:[list.slice(0,3).map(it=>(0,q.jsx)("span",{className:"avc2-chip"+(it.done?" done":"")+(it.span?" span-"+it.span:""),style:{background:__avTint(it.color,.16),borderLeftColor:it.color,"--evc":it.color},title:it.title+" · "+it.whoName,children:(it.span&&it.span!=="ini"?"↳ ":(it.time?it.time+" ":""))+it.title},it.key)),list.length>3&&(0,q.jsx)("em",{className:"avc2-more",children:"+"+(list.length-3)+" mais"})]}),
               (0,q.jsx)("span",{className:"avc2-faces",children:[...new Map(list.map(it=>[it.who,it])).values()].slice(0,3).map(it=>(0,q.jsx)("i",{style:{background:it.color},title:it.whoName,children:__avInit(it.whoName)},it.who))})
             ]},k);
           })]})]}),
@@ -325,8 +331,8 @@ function AvCalendar(){
         (0,q.jsx)("div",{className:"avc2-count",children:!shared&&!mine.data?"Carregando…":day.length===0?"Nada marcado para este dia.":openCount+" em aberto · "+(day.length-openCount)+" concluída(s)"}),
         (0,q.jsx)("ul",{className:"avc2-list",children:day.map(it=>(0,q.jsxs)("li",{className:"avc2-card"+(it.done?" done":""),style:{borderLeftColor:it.color,background:__avTint(it.color,.1)},onClick:()=>goItem(it),children:[
           (0,q.jsxs)("div",{className:"avc2-card-top",children:[(0,q.jsx)("strong",{children:it.title}),(0,q.jsx)("span",{className:"avc2-st",children:stLabel(it)})]}),
-          (0,q.jsxs)("div",{className:"avc2-card-meta",children:[(0,q.jsx)("i",{style:{background:it.color},children:__avInit(it.whoName)}),(0,q.jsx)("span",{children:it.whoName}),it.time&&(0,q.jsx)("span",{className:"mono",children:it.time}),it.project&&(0,q.jsx)("span",{className:"avc2-proj",style:{color:it.color},children:it.project}),it.validar&&(0,q.jsx)("span",{className:"avc2-proj",children:"validar"})]}),
-          (0,q.jsxs)("div",{className:"avc2-evc",onClick:e=>e.stopPropagation(),children:[(0,q.jsxs)("label",{className:"avc2-evbtn",title:"Escolher a cor deste evento",children:[(0,q.jsx)("i",{style:{background:it.color}}),"Cor",(0,q.jsx)("input",{type:"color","aria-label":"Cor de "+it.title,value:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:"#2f64c4",onChange:e=>setEvColor(it.key,e.target.value)})]}),evc[it.key]&&(0,q.jsx)("button",{type:"button",className:"avc2-evreset",onClick:()=>setEvColor(it.key,null),children:"Padrão"})]}),
+          (0,q.jsxs)("div",{className:"avc2-card-meta",children:[(0,q.jsx)("i",{style:{background:it.color},children:__avInit(it.whoName)}),(0,q.jsx)("span",{children:it.whoName}),it.time&&(0,q.jsx)("span",{className:"mono",children:it.time}),it.end&&(0,q.jsx)("span",{className:"avc2-period",children:na(it.key.split("@")[1]?items.find(z=>z.id===it.id&&z.span==="ini")?.date||it.date:it.date)+" a "+na(it.end)}),it.project&&(0,q.jsx)("span",{className:"avc2-proj",style:{color:it.color},children:it.project}),it.validar&&(0,q.jsx)("span",{className:"avc2-proj",children:"validar"})]}),
+          (0,q.jsxs)("div",{className:"avc2-evc",onClick:e=>e.stopPropagation(),children:[(0,q.jsxs)("label",{className:"avc2-evbtn",title:"Escolher a cor deste evento",children:[(0,q.jsx)("i",{style:{background:it.color}}),"Cor",(0,q.jsx)("input",{type:"color","aria-label":"Cor de "+it.title,value:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:"#2f64c4",onChange:e=>__avDebounce("evc"+it.id,()=>setEvColor(it,e.target.value),it.kind==="shared"?450:0)})]}),(it.kind==="shared"?it.own:evc[it.key])&&(0,q.jsx)("button",{type:"button",className:"avc2-evreset",onClick:()=>setEvColor(it,null),children:"Padrão"})]}),
           it.subs.length>0&&(0,q.jsx)("div",{className:"avc2-bar",title:it.subs.filter(s=>s.done).length+"/"+it.subs.length+" subtarefas",children:(0,q.jsx)("span",{style:{width:Math.round(100*it.subs.filter(s=>s.done).length/it.subs.length)+"%",background:it.color}})})]},it.key))}),
         (0,q.jsx)("button",{className:"btn ghost sm",style:{marginTop:10},onClick:()=>nav("/tarefas-equipe"),children:"Abrir Tarefas da equipe"})
       ]})]}),
