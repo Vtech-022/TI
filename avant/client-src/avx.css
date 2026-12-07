@@ -1667,3 +1667,7 @@ html.av-ds:root:root .avsr-go{width:30px;height:30px;background:transparent;bord
 html.av-ds:root:root .avsr-card:hover .avsr-go{opacity:1;color:var(--heading)}
 html.av-ds:root:root .avsr-go svg{width:15px;height:15px}
 html.av-ds:root:root .avsr-card:hover,html.av-ds:root:root .avsr-card:focus-visible{box-shadow:var(--shadow-1),0 10px 24px color-mix(in srgb,var(--text) 8%,transparent)}
+/* linha de detalhe no rodapé dos cartões (de volta, com brilho leve) */
+html.av-ds:root:root .avsr-spark{position:absolute;right:0;bottom:0;width:62%;height:42%;opacity:1!important;pointer-events:none}
+html.av-ds:root:root .avsr-spark path{fill:none;stroke-width:2.2!important;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px var(--c))!important}
+html.av-ds:root:not([data-avant-theme=dark]) .avsr-spark path{filter:none!important}

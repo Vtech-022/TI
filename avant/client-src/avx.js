@@ -597,7 +597,7 @@ function AvStatRow({lists,waiting}){
     (0,q.jsx)("span",{className:"avsr-ic",children:I(c.ico)}),
     (0,q.jsxs)("span",{className:"avsr-tx",children:[(0,q.jsx)("b",{children:c.n}),(0,q.jsx)("small",{children:c.label})]}),
     (0,q.jsx)("span",{className:"avsr-go","aria-hidden":!0,children:__avHdIco("go")}),
-    null]},c.k))});
+    (0,q.jsxs)("svg",{className:"avsr-spark",viewBox:"0 0 200 60",preserveAspectRatio:"none","aria-hidden":!0,children:[(0,q.jsx)("defs",{children:(0,q.jsxs)("linearGradient",{id:"avsrg-"+c.k,x1:"0",x2:"1",y1:"0",y2:"0",children:[(0,q.jsx)("stop",{offset:"0",stopColor:c.c,stopOpacity:0}),(0,q.jsx)("stop",{offset:".45",stopColor:c.c,stopOpacity:.85}),(0,q.jsx)("stop",{offset:"1",stopColor:c.c,stopOpacity:.35})]})}),(0,q.jsx)("path",{d:"M0 52 C 30 52, 45 30, 70 36 S 110 58, 135 40 S 175 18, 200 8",stroke:"url(#avsrg-"+c.k+")"})]})]},c.k))});
 }
 
 function AvHomeDash({lists,waiting}){
