@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta name="av-build" content="9990a1c1b1e4">
+<head><meta name="av-build" content="a07e2a0ddf22">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237aa2f7%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%232563eb%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314317e%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2218%22%20fill%3D%22url%28%23b%29%22%2F%3E%3Cpath%20d%3D%22M4%2020C4%2010%2010%204%2020%204H44C54%204%2060%2010%2060%2020V24C46%2030%2018%2030%204%2024Z%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Cpath%20d%3D%22M12%2036H20L24.5%2026L31%2044L36.5%2031L40.5%2037L52%2023%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2223%22%20r%3D%223.6%22%20fill%3D%22%23f5b301%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%2F%3E%3C%2Fsvg%3E">
@@ -1708,6 +1708,42 @@ html.av-ds:root:root #root .topbar .account-btn :is(.av-img,.av-ini,.avatar){wid
 /* topo: só notificação, modo claro/escuro e perfil (o resto está no menu do perfil) */
 html.av-ds:root:root #root .topbar .action-pill>:is(button[aria-label="Captura rápida"],button[aria-label="Nova tarefa"],button[aria-label="Personalizar aparência"]){display:none!important}
 
+/* ===================== Faixa de colegas alinhada ao conteúdo ===================== */
+@media (min-width:821px){html.av-ds:root:root body>.avo-strip.avo-v2{top:var(--avstrip-top,96px)!important}}
+
+/* ===================== Calendário da equipe limpo (dez/2026) ===================== */
+html.av-ds:root:root .page-head p{max-width:none!important}
+html.av-ds:root:root .avc2-grid{gap:0!important;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+html.av-ds:root:root .avc2-dow{padding:10px 0!important;margin:0!important;text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2,var(--text))!important;background:var(--surface-2,var(--surface))!important;border-bottom:1px solid var(--line)}
+html.av-ds:root:root .avc2-cell,html.av-ds:root:root .avc2-cell.wknd,html.av-ds[data-avant-theme=dark]:root:root .avc2-cell,html.av-ds[data-avant-theme=dark]:root:root .avc2-cell.wknd{min-height:96px;border-radius:0!important;border:0!important;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;
+  background:transparent!important;box-shadow:none!important;padding:8px 8px 6px!important;display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;gap:4px;transform:none!important;outline:none!important}
+html.av-ds:root:root .avc2-cell:nth-child(7n){border-right:0!important}
+html.av-ds:root:root .avc2-cell.empty{background:color-mix(in srgb,var(--text) 3%,transparent)!important;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+html.av-ds:root:root .avc2-cell:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)!important;box-shadow:none!important}
+html.av-ds:root:root .avc2-n{align-self:flex-start;font-size:13px!important;font-weight:600;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;background:none!important;color:var(--heading)!important;margin:0!important}
+html.av-ds:root:root .avc2-cell.today{background:color-mix(in srgb,var(--accent) 10%,transparent)!important;border:0!important;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+html.av-ds:root:root .avc2-cell.today .avc2-n{background:var(--accent)!important;color:var(--avaccentink,#fff)!important}
+html.av-ds:root:root .avc2-cell.sel{box-shadow:inset 0 0 0 2px var(--accent)!important}
+html.av-ds:root:root .avc2-chips{display:flex;flex-direction:column;gap:3px;width:100%}
+html.av-ds:root:root .avc2-chip,html.av-ds:root:root .avc2-cell.today .avc2-chip{display:block;width:100%;font-size:11.5px!important;font-weight:500;line-height:1.35;padding:2px 7px!important;border-radius:5px!important;border:0!important;border-left:0!important;
+  color:var(--evc)!important;background:color-mix(in srgb,var(--evc) 15%,transparent)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+html.av-ds[data-avant-theme=dark]:root:root .avc2-chip{color:color-mix(in srgb,var(--evc) 70%,#fff)!important;background:color-mix(in srgb,var(--evc) 22%,transparent)!important}
+html.av-ds:root:root .avc2-chip.done{opacity:.55;text-decoration:line-through}
+html.av-ds:root:root .avc2-more{font-size:11px;color:var(--text-2,var(--text))!important;padding-left:4px}
+html.av-ds:root:root .avc2-faces{display:none!important}
+@media(max-width:700px){html.av-ds:root:root .avc2-cell{min-height:56px}html.av-ds:root:root .avc2-chip{display:none}}
+
+/* escolher a cor de cada evento (painel do dia) */
+.avc2-evc{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.avc2-evc small{font-size:11.5px;opacity:.75;margin-right:2px}
+.avc2-evdot{width:16px;height:16px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px #0002}
+.avc2-evdot.on{border-color:var(--surface);box-shadow:0 0 0 2px var(--heading)}
+.avc2-evpick{width:20px;height:20px;padding:0;border:0;background:none;cursor:pointer}
+.avc2-evreset{font-size:11.5px;background:none;border:0;color:var(--text-2,var(--text));text-decoration:underline;cursor:pointer;padding:0 2px}
+html.av-ds:root:root .avc2-ctl{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+html.av-ds:root:root .avc2-ctl .select{width:auto;min-width:200px}
+html.av-ds:root:root .avc2-head{align-items:center!important}
+
 </style>
 </head>
 <body>
@@ -2622,6 +2658,8 @@ function AvCalendar(){
     if(!t.due_date||t.status==="cancelada")continue;
     items.push({key:"l"+t.id,title:t.title,date:t.due_date,time:t.due_time,done:t.status==="concluida",status:t.status,who:me,whoName:myName,color:t.project_name?zc(t.project_name):"#2f64c4",project:t.project_name,kind:"local",localId:t.id,subs:[]});
   }
+  const{prefs:avP,setPrefs:avSP}=Ea();const evc=avP.eventColors||{};for(const it of items)if(evc[it.key])it.color=evc[it.key];
+  const setEvColor=(k,c)=>{const n={...evc};if(c)n[k]=c;else delete n[k];avSP({eventColors:n})};
   const byDay=new Map();
   for(const it of items)byDay.set(it.date,[...(byDay.get(it.date)||[]),it]);
   for(const l of byDay.values())l.sort((a,b)=>(a.done-b.done)||String(a.time||"99").localeCompare(String(b.time||"99")));
@@ -2652,7 +2690,7 @@ function AvCalendar(){
             const k=iso(d),list=byDay.get(k)||[],dow=(startDow+d-1)%7;
             return(0,q.jsxs)("button",{type:"button",className:"avc2-cell"+(k===todayS?" today":"")+(k===sel?" sel":"")+(dow===0||dow===6?" wknd":"")+(list.length?" has":""),onClick:()=>setSel(k),onDoubleClick:()=>{setSel(k);setAddOpen(!0)},"aria-label":d+" de "+__avMonths[m-1]+", "+list.length+" tarefa(s)",children:[
               (0,q.jsx)("span",{className:"avc2-n",children:d}),
-              (0,q.jsxs)("span",{className:"avc2-chips",children:[list.slice(0,2).map(it=>(0,q.jsx)("span",{className:"avc2-chip"+(it.done?" done":""),style:{background:__avTint(it.color,.2),borderLeftColor:it.color},title:it.title,children:it.title},it.key)),list.length>2&&(0,q.jsx)("em",{className:"avc2-more",children:"+"+(list.length-2)+" mais"})]}),
+              (0,q.jsxs)("span",{className:"avc2-chips",children:[list.slice(0,3).map(it=>(0,q.jsx)("span",{className:"avc2-chip"+(it.done?" done":""),style:{background:__avTint(it.color,.16),borderLeftColor:it.color,"--evc":it.color},title:it.title+" · "+it.whoName,children:(it.time?it.time+" ":"")+it.title},it.key)),list.length>3&&(0,q.jsx)("em",{className:"avc2-more",children:"+"+(list.length-3)+" mais"})]}),
               (0,q.jsx)("span",{className:"avc2-faces",children:[...new Map(list.map(it=>[it.who,it])).values()].slice(0,3).map(it=>(0,q.jsx)("i",{style:{background:it.color},title:it.whoName,children:__avInit(it.whoName)},it.who))})
             ]},k);
           })]})]}),
@@ -2662,6 +2700,7 @@ function AvCalendar(){
         (0,q.jsx)("ul",{className:"avc2-list",children:day.map(it=>(0,q.jsxs)("li",{className:"avc2-card"+(it.done?" done":""),style:{borderLeftColor:it.color,background:__avTint(it.color,.1)},onClick:()=>goItem(it),children:[
           (0,q.jsxs)("div",{className:"avc2-card-top",children:[(0,q.jsx)("strong",{children:it.title}),(0,q.jsx)("span",{className:"avc2-st",children:stLabel(it)})]}),
           (0,q.jsxs)("div",{className:"avc2-card-meta",children:[(0,q.jsx)("i",{style:{background:it.color},children:__avInit(it.whoName)}),(0,q.jsx)("span",{children:it.whoName}),it.time&&(0,q.jsx)("span",{className:"mono",children:it.time}),it.project&&(0,q.jsx)("span",{className:"avc2-proj",style:{color:it.color},children:it.project}),it.validar&&(0,q.jsx)("span",{className:"avc2-proj",children:"validar"})]}),
+          (0,q.jsxs)("div",{className:"avc2-evc",onClick:e=>e.stopPropagation(),children:[(0,q.jsx)("small",{children:"Cor:"}),__avSwatches.slice(0,9).map(c=>(0,q.jsx)("button",{type:"button",className:"avc2-evdot"+(String(it.color).toLowerCase()===c?" on":""),style:{background:c},"aria-label":"Usar a cor "+c+" em "+it.title,title:"Mudar a cor deste evento",onClick:()=>setEvColor(it.key,c)},c)),(0,q.jsx)("input",{type:"color",className:"avc2-evpick","aria-label":"Outra cor para "+it.title,value:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:"#2f64c4",onChange:e=>setEvColor(it.key,e.target.value)}),evc[it.key]&&(0,q.jsx)("button",{type:"button",className:"avc2-evreset",onClick:()=>setEvColor(it.key,null),children:"Padrão"})]}),
           it.subs.length>0&&(0,q.jsx)("div",{className:"avc2-bar",title:it.subs.filter(s=>s.done).length+"/"+it.subs.length+" subtarefas",children:(0,q.jsx)("span",{style:{width:Math.round(100*it.subs.filter(s=>s.done).length/it.subs.length)+"%",background:it.color}})})]},it.key))}),
         (0,q.jsx)("button",{className:"btn ghost sm",style:{marginTop:10},onClick:()=>nav("/tarefas-equipe"),children:"Abrir Tarefas da equipe"})
       ]})]}),
@@ -2969,7 +3008,7 @@ function AvOnline(){
   const{people}=usePresence();
   const{peers}=useChatSummary();
   const[,re]=x.useState(0);
-  x.useEffect(()=>{const f=()=>re(n=>n+1);addEventListener("resize",f);document.documentElement.classList.add("av-has-strip");return()=>{removeEventListener("resize",f);document.documentElement.classList.remove("av-has-strip")}},[]);
+  x.useEffect(()=>{const al=()=>{const el=document.querySelector("#conteudo .page-enter>*");const sc=document.querySelector("#conteudo");if(!el)return;const t=Math.round(el.getBoundingClientRect().top+(sc&&sc.scrollTop||0)+(window.scrollY||0));if(t>40&&t<260)document.documentElement.style.setProperty("--avstrip-top",t+"px")};const f=()=>{re(n=>n+1);al()};addEventListener("resize",f);document.documentElement.classList.add("av-has-strip");const t1=setTimeout(al,300),t2=setTimeout(al,1500);return()=>{clearTimeout(t1);clearTimeout(t2);removeEventListener("resize",f);document.documentElement.classList.remove("av-has-strip")}},[]);
   if(!people)return null;
   const me=window.__avUid;
   const list=[...people].sort((a,b)=>(b.online?1:0)-(a.online?1:0)||(a.id===me?-1:b.id===me?1:0)||a.name.localeCompare(b.name,"pt-BR"));

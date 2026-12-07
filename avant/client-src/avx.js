@@ -284,6 +284,8 @@ function AvCalendar(){
     if(!t.due_date||t.status==="cancelada")continue;
     items.push({key:"l"+t.id,title:t.title,date:t.due_date,time:t.due_time,done:t.status==="concluida",status:t.status,who:me,whoName:myName,color:t.project_name?zc(t.project_name):"#2f64c4",project:t.project_name,kind:"local",localId:t.id,subs:[]});
   }
+  const{prefs:avP,setPrefs:avSP}=Ea();const evc=avP.eventColors||{};for(const it of items)if(evc[it.key])it.color=evc[it.key];
+  const setEvColor=(k,c)=>{const n={...evc};if(c)n[k]=c;else delete n[k];avSP({eventColors:n})};
   const byDay=new Map();
   for(const it of items)byDay.set(it.date,[...(byDay.get(it.date)||[]),it]);
   for(const l of byDay.values())l.sort((a,b)=>(a.done-b.done)||String(a.time||"99").localeCompare(String(b.time||"99")));
@@ -314,7 +316,7 @@ function AvCalendar(){
             const k=iso(d),list=byDay.get(k)||[],dow=(startDow+d-1)%7;
             return(0,q.jsxs)("button",{type:"button",className:"avc2-cell"+(k===todayS?" today":"")+(k===sel?" sel":"")+(dow===0||dow===6?" wknd":"")+(list.length?" has":""),onClick:()=>setSel(k),onDoubleClick:()=>{setSel(k);setAddOpen(!0)},"aria-label":d+" de "+__avMonths[m-1]+", "+list.length+" tarefa(s)",children:[
               (0,q.jsx)("span",{className:"avc2-n",children:d}),
-              (0,q.jsxs)("span",{className:"avc2-chips",children:[list.slice(0,2).map(it=>(0,q.jsx)("span",{className:"avc2-chip"+(it.done?" done":""),style:{background:__avTint(it.color,.2),borderLeftColor:it.color},title:it.title,children:it.title},it.key)),list.length>2&&(0,q.jsx)("em",{className:"avc2-more",children:"+"+(list.length-2)+" mais"})]}),
+              (0,q.jsxs)("span",{className:"avc2-chips",children:[list.slice(0,3).map(it=>(0,q.jsx)("span",{className:"avc2-chip"+(it.done?" done":""),style:{background:__avTint(it.color,.16),borderLeftColor:it.color,"--evc":it.color},title:it.title+" · "+it.whoName,children:(it.time?it.time+" ":"")+it.title},it.key)),list.length>3&&(0,q.jsx)("em",{className:"avc2-more",children:"+"+(list.length-3)+" mais"})]}),
               (0,q.jsx)("span",{className:"avc2-faces",children:[...new Map(list.map(it=>[it.who,it])).values()].slice(0,3).map(it=>(0,q.jsx)("i",{style:{background:it.color},title:it.whoName,children:__avInit(it.whoName)},it.who))})
             ]},k);
           })]})]}),
@@ -324,6 +326,7 @@ function AvCalendar(){
         (0,q.jsx)("ul",{className:"avc2-list",children:day.map(it=>(0,q.jsxs)("li",{className:"avc2-card"+(it.done?" done":""),style:{borderLeftColor:it.color,background:__avTint(it.color,.1)},onClick:()=>goItem(it),children:[
           (0,q.jsxs)("div",{className:"avc2-card-top",children:[(0,q.jsx)("strong",{children:it.title}),(0,q.jsx)("span",{className:"avc2-st",children:stLabel(it)})]}),
           (0,q.jsxs)("div",{className:"avc2-card-meta",children:[(0,q.jsx)("i",{style:{background:it.color},children:__avInit(it.whoName)}),(0,q.jsx)("span",{children:it.whoName}),it.time&&(0,q.jsx)("span",{className:"mono",children:it.time}),it.project&&(0,q.jsx)("span",{className:"avc2-proj",style:{color:it.color},children:it.project}),it.validar&&(0,q.jsx)("span",{className:"avc2-proj",children:"validar"})]}),
+          (0,q.jsxs)("div",{className:"avc2-evc",onClick:e=>e.stopPropagation(),children:[(0,q.jsx)("small",{children:"Cor:"}),__avSwatches.slice(0,9).map(c=>(0,q.jsx)("button",{type:"button",className:"avc2-evdot"+(String(it.color).toLowerCase()===c?" on":""),style:{background:c},"aria-label":"Usar a cor "+c+" em "+it.title,title:"Mudar a cor deste evento",onClick:()=>setEvColor(it.key,c)},c)),(0,q.jsx)("input",{type:"color",className:"avc2-evpick","aria-label":"Outra cor para "+it.title,value:/^#[0-9a-f]{6}$/i.test(it.color)?it.color:"#2f64c4",onChange:e=>setEvColor(it.key,e.target.value)}),evc[it.key]&&(0,q.jsx)("button",{type:"button",className:"avc2-evreset",onClick:()=>setEvColor(it.key,null),children:"Padrão"})]}),
           it.subs.length>0&&(0,q.jsx)("div",{className:"avc2-bar",title:it.subs.filter(s=>s.done).length+"/"+it.subs.length+" subtarefas",children:(0,q.jsx)("span",{style:{width:Math.round(100*it.subs.filter(s=>s.done).length/it.subs.length)+"%",background:it.color}})})]},it.key))}),
         (0,q.jsx)("button",{className:"btn ghost sm",style:{marginTop:10},onClick:()=>nav("/tarefas-equipe"),children:"Abrir Tarefas da equipe"})
       ]})]}),
@@ -631,7 +634,7 @@ function AvOnline(){
   const{people}=usePresence();
   const{peers}=useChatSummary();
   const[,re]=x.useState(0);
-  x.useEffect(()=>{const f=()=>re(n=>n+1);addEventListener("resize",f);document.documentElement.classList.add("av-has-strip");return()=>{removeEventListener("resize",f);document.documentElement.classList.remove("av-has-strip")}},[]);
+  x.useEffect(()=>{const al=()=>{const el=document.querySelector("#conteudo .page-enter>*");const sc=document.querySelector("#conteudo");if(!el)return;const t=Math.round(el.getBoundingClientRect().top+(sc&&sc.scrollTop||0)+(window.scrollY||0));if(t>40&&t<260)document.documentElement.style.setProperty("--avstrip-top",t+"px")};const f=()=>{re(n=>n+1);al()};addEventListener("resize",f);document.documentElement.classList.add("av-has-strip");const t1=setTimeout(al,300),t2=setTimeout(al,1500);return()=>{clearTimeout(t1);clearTimeout(t2);removeEventListener("resize",f);document.documentElement.classList.remove("av-has-strip")}},[]);
   if(!people)return null;
   const me=window.__avUid;
   const list=[...people].sort((a,b)=>(b.online?1:0)-(a.online?1:0)||(a.id===me?-1:b.id===me?1:0)||a.name.localeCompare(b.name,"pt-BR"));
