@@ -43,7 +43,7 @@ try {
   });
   await v.reload(); await v.waitForSelector(".rail"); await v.waitForTimeout(800);
   for (const tema of TEMAS) for (const modo of MODOS) {
-    await v.locator('button[aria-label*="ersonaliz"]').first().click(); await v.waitForSelector(".pzy-dots");
+    await v.evaluate(() => window.dispatchEvent(new Event("avant:personalize"))); await v.waitForSelector(".pzy-dots");
     await v.locator(".pzy-mode button", { hasText: modo }).click();
     await v.locator(`.pzy-dot[aria-label="${tema}"]`).click();
     if (WALL) await v.locator(`.pzw-it[aria-label="Papel de parede: ${WALL}"]`).click();

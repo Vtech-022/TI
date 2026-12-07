@@ -1671,3 +1671,25 @@ html.av-ds:root:root .avsr-card:hover,html.av-ds:root:root .avsr-card:focus-visi
 html.av-ds:root:root .avsr-spark{position:absolute;right:0;bottom:0;width:62%;height:42%;opacity:1!important;pointer-events:none}
 html.av-ds:root:root .avsr-spark path{fill:none;stroke-width:2.2!important;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px var(--c))!important}
 html.av-ds:root:not([data-avant-theme=dark]) .avsr-spark path{filter:none!important}
+
+/* ===================== Topo limpo (dez/2026) ===================== */
+html.av-ds:root:root #root .topbar{justify-content:space-between!important;align-items:center}
+html.av-ds:root:root #root .topbar .greet{display:none!important}
+html.av-ds:root:root #root .topbar .search-pill{flex:1 1 auto;max-width:640px;min-width:0;height:52px;min-height:52px;margin-right:auto;padding:0 10px 0 18px!important;gap:12px;justify-content:flex-start;
+  background:color-mix(in srgb,var(--surface) 78%,transparent)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--text-2,var(--text))!important;cursor:text}
+html.av-ds:root:root #root .topbar .search-pill:hover{border-color:var(--line-strong,var(--line))!important}
+html.av-ds:root:root #root .topbar .search-pill svg{width:22px;height:22px;color:var(--heading);flex:none}
+html.av-ds:root:root #root .topbar .search-pill .av-sp-tx{flex:1;text-align:left;font-size:15px;font-weight:400;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.av-ds:root:root #root .topbar .av-kbd{flex:none;font:600 12.5px/1 inherit;font-family:inherit;padding:7px 10px;border-radius:9px;color:var(--heading);background:var(--surface-2,var(--surface));border:1px solid var(--line)}
+html.av-ds:root:root #root .topbar .action-pill{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:4px!important;min-height:0!important}
+html.av-ds:root:root #root .topbar .action-pill .icon-btn{width:42px;height:42px;border-radius:50%!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text-2,var(--text))}
+html.av-ds:root:root #root .topbar .action-pill .icon-btn:hover{background:var(--surface-2,var(--surface))!important;color:var(--heading)}
+.av-tb-sep{width:1px;height:30px;margin:0 10px;background:var(--line-strong,var(--line));flex:none}
+html.av-ds:root:root #root .topbar .account>button{display:inline-flex;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.av-ds:root:root #root .topbar .account>button:after{content:"";width:12px;height:12px;flex:none;background:currentColor;color:var(--text-2,var(--text));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+html.av-ds:root:root #root .topbar .account-btn :is(.av-img,.av-ini,.avatar){width:42px!important;height:42px!important}
+@media (max-width:820px){html.av-ds:root:root #root .topbar .av-kbd{display:none}html.av-ds:root:root #root .topbar .search-pill .av-sp-tx{font-size:14px}}
+/* topo: só notificação, modo claro/escuro e perfil (o resto está no menu do perfil) */
+html.av-ds:root:root #root .topbar .action-pill>:is(button[aria-label="Captura rápida"],button[aria-label="Nova tarefa"],button[aria-label="Personalizar aparência"]){display:none!important}

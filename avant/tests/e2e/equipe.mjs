@@ -302,11 +302,12 @@ try {
   check("faixa de colegas mostra a Ana online", await v.locator('.avo-strip .avo-face[title^="Ana Souza"] .avo-dot.on').count() === 1);
   check("início mostra painel do dia (sem cronômetro)", /Seu dia em números/.test(home) && !/Horas hoje/.test(home));
   check("início sem blocos poluídos (sugestões / ritmo da semana)", !/Ritmo da semana|Sugest/i.test(home));
-  check("painel do dia: rosca segmentada com legenda", await v.locator(".avd4-seg").count() >= 1 && (await v.locator(".avd4-card").count()) === 4);
-  await v.locator(".avd4-card.k-wait").click(); await v.waitForTimeout(900);
+  check("painel do dia: barra segmentada, sem blocos repetidos; 4 cartões de resumo no alto", await v.locator(".avd4-seg").count() >= 1 && (await v.locator(".avd4-card").count()) === 0 && (await v.locator(".avsr-card").count()) === 4);
+  check("topo limpo: captura, nova tarefa e personalizar só no menu do perfil", (await v.locator('.topbar .action-pill > button[aria-label="Captura rápida"]').isVisible()) === false && (await v.locator(".topbar .av-kbd").innerText()).includes("Ctrl"));
+  await v.locator(".avsr-card.k-wait").click(); await v.waitForTimeout(900);
   check("bloco 'Aguardando terceiros' leva para a área de origem", /Aguardando Terceiros/.test(await v.locator("h1").first().innerText()));
   await ir(v, "Home");
-  await v.locator(".avd4-card.k-done").click(); await v.waitForTimeout(900);
+  await v.locator(".avsr-card.k-done").click(); await v.waitForTimeout(900);
   check("bloco 'Concluídas' abre Minhas tarefas filtrando concluídas", /Status: Concluída/.test(await v.locator("main").innerText()));
   await ir(v, "Home");
   const t0 = await v.evaluate(() => document.documentElement.getAttribute("data-avant-theme"));
@@ -399,7 +400,7 @@ try {
   check("Agenda de hoje mostra minha tarefa com prazo hoje", /Ligar para Aysla/.test(await v.locator(".av-agenda").innerText().catch(() => "")));
 
   // ---- paletas prontas
-  await v.locator('.topbar button[aria-label*="ersonaliz"], button[aria-label*="ersonaliz"]').first().click();
+  await v.evaluate(() => window.dispatchEvent(new Event("avant:personalize")));
   await v.waitForSelector(".pzy-dots");
   check("painel Temas organizado: Auto/Claro/Escuro, cores, densidade, fonte, texto, cantos e chaves", (await v.locator(".pzy-mode button").allInnerTexts()).join(",") === "Auto,Claro,Escuro" && (await v.locator(".pzy-row").count()) === 6 && (await v.locator(".pzy-tg").count()) === 2 && (await v.locator(".pzw-it").count()) === 16);
   await v.locator('button[aria-label="Barra de colegas: Azul-marinho"]').click();

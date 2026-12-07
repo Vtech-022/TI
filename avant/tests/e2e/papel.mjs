@@ -27,7 +27,7 @@ try {
   await p.locator('.gate-card button:has-text("Continuar")').click();
   await p.waitForSelector(".rail");
   await p.waitForTimeout(800);
-  await p.locator('button[aria-label*="ersonaliz"]').first().click();
+  await p.evaluate(() => window.dispatchEvent(new Event("avant:personalize")));
   await p.waitForSelector(".pzw-grid");
   const itens = await p.locator(".pzw-it").count();
   check("seletor mostra 16 opções (liso + 15 estilos)", itens === 16, String(itens));
